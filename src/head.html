@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Turbino</title>
+<meta name="claude:search" content="Turbino: telefonda ve bilgisayarda oynanan 3D oyuncak araba yarışı. Dev bir mahalle sokağında 8 minik arabadan birini seçip 5 rakibe karşı 3 tur yarışılır; yağ, bomba, roket, turbo ve ses dalgası jokerleri vardır. RC araba, kart yarışı, arcade racing oyunu.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--red:#ff5a1f;--ink:#f4f6f8;--paper:#11151bd9;--sun:#ff5a1f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#9fd0ea;color:var(--ink);font:600 18px/1.3 "Saira Condensed","Arial Narrow",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:800 19px/1 "Saira Condensed","Arial Narrow",system-ui,sans-serif;color:var(--ink);border:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--red);color:#fff;z-index:9;padding:24px}
+#load b{font-size:52px;line-height:1.05}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;padding:14px 16px 16px}
+#menu>*{pointer-events:auto}
+#menu h1{margin:0;align-self:flex-start;background:var(--red);color:#fff;font-size:clamp(28px,7vmin,46px);line-height:1;padding:.32em .5em .2em;border-radius:14px;transform:rotate(-2deg)}
+.card{background:var(--paper);border-radius:22px;padding:14px;width:min(560px,100%);align-self:center;box-shadow:0 8px 0 #2a1a1433}
+.pick{display:flex;align-items:center;gap:10px}.pick>div{flex:1;text-align:center;min-width:0}
+.pick strong{font-size:27px;font-weight:800;line-height:1.1;display:block}.pick span{font-size:15px}
+.arrow{width:52px;height:52px;border-radius:50%;background:var(--sun);font-size:22px;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0 12px;font-size:14px}
+.bar{height:10px;border-radius:9px;background:#2a1a141f;overflow:hidden}.bar i{display:block;height:100%;background:var(--red);border-radius:9px;transition:width .2s}
+.row{display:flex;gap:8px}.seg{display:flex;flex:1;background:#2a1a1414;border-radius:14px;padding:4px}
+.seg button{flex:1;background:none;border-radius:11px;min-height:44px;font-size:15px;padding:0 4px}.seg button[aria-pressed=true]{background:#fff;box-shadow:0 2px 0 #2a1a1433}
+.go{background:var(--red);color:#fff;border-radius:14px;min-height:52px;padding:0 26px;font-size:21px}
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 0 #0007,0 0 8px #0005}
+#pos{position:absolute;left:14px;top:8px;font-size:52px;font-weight:800;line-height:1}#pos small{font-size:22px}
+#lap{position:absolute;left:16px;top:64px;font-size:17px}
+#map{position:absolute;right:62px;top:8px;width:120px;height:92px}
+.ic{position:absolute;right:10px;width:44px;height:44px;border-radius:14px;background:#2a1a1480;color:#fff;pointer-events:auto;font-size:18px}
+#msg{position:absolute;left:0;right:0;top:24%;text-align:center;font-size:clamp(40px,13vmin,92px);font-weight:800;line-height:1}
+#note{position:absolute;left:0;right:0;top:calc(24% + 92px);text-align:center;font-size:20px}
+.pad{position:absolute;bottom:20px;pointer-events:auto;touch-action:none}
+#steer{left:16px;width:min(190px,43vw);height:96px;border-radius:48px;background:#2a1a1455;border:3px solid #ffffff80}
+#knob{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px;border-radius:50%;background:#fffaf0e6;box-shadow:0 4px 0 #0004}
+.rb{border-radius:50%;background:#2a1a1470;color:#fff;border:3px solid #ffffff80;display:grid;place-items:center}
+#drift{right:16px;width:88px;height:88px;font-size:16px}#brake{right:116px;width:60px;height:60px;font-size:14px}
+#item{right:16px;bottom:122px;width:88px;height:88px;padding:0}#item.on{background:var(--sun);border-color:#fff}
+#item svg{width:54px;height:54px}#item span{position:absolute;bottom:-21px;font-size:14px;white-space:nowrap;text-shadow:0 2px 0 #0008}
+#end{position:fixed;inset:0;display:grid;place-items:center;padding:14px}
+#end .card{max-height:96%;overflow:auto;touch-action:pan-y}#end h2{margin:0 0 6px;font-size:32px;line-height:1.1}
+#end ol{list-style:none;margin:0 0 12px;padding:0}#end li{display:flex;gap:10px;padding:5px 10px;border-radius:10px}#end li b{width:22px}#end li span:nth-child(2){flex:1}#end li.me{background:var(--sun)}
+#end .go,#end .alt{flex:1;padding:0 8px}.alt{background:#2a1a1418;border-radius:14px;min-height:52px}
+@media(max-height:430px){#menu .card{width:min(420px,56vw);align-self:flex-end;margin-top:-46px}#menu{justify-content:flex-start}#menu h1{font-size:28px}#menu .card{margin-top:auto}#end li{padding:2px 10px}#end h2{font-size:24px}#item{bottom:118px}#msg{top:14%}#note{top:calc(14% + 76px)}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.card{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 12px 40px #0006;border:1px solid #ffffff24}
+#load{background:#11151b}#menu h1{background:none;padding:0;transform:none;font-style:italic;text-shadow:0 2px 14px #0009}.pick strong{font-size:34px;font-style:italic}.pick span{opacity:.8}
+.arrow{background:#ffffff1f;color:#fff}.bar{height:6px;background:#ffffff26}.seg,.alt{background:#ffffff17;color:#fff}.seg button{color:#fff}.seg button[aria-pressed=true]{background:#fff;color:#11151b;box-shadow:none}
+.go{color:#170b05;font-style:italic;font-size:24px}#end li.me{color:#170b05}#pos,#msg{font-style:italic}.ic,.rb,#steer{background:#0c0f1385;border-color:#ffffff59;border-width:2px}#knob{background:#fffffff0}#item.on{background:#fff}#stats{font-size:16px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head><body>
+<canvas id="c"></canvas>
+<div id="load"><b>Turbino</b><span id="lt">Mahalle kuruluyor…</span></div>
+<div id="menu" hidden><h1>Turbino</h1><div class="card">
+<div class="pick"><button class="arrow" id="prev" aria-label="Önceki araba">◀</button><div><strong id="cn"></strong><span id="cd"></span></div><button class="arrow" id="next" aria-label="Sonraki araba">▶</button></div>
+<div class="stats"><div>Hız<div class="bar"><i id="b0"></i></div></div><div>Yol tutuşu<div class="bar"><i id="b1"></i></div></div><div>Denge<div class="bar"><i id="b2"></i></div></div></div>
+<div class="row"><div class="seg" id="diff"><button>Kolay</button><button>Normal</button><button>Zor</button></div><button class="go" id="go">Yarış</button></div></div></div>
+<div id="hud" hidden><div id="pos"></div><div id="lap"></div><canvas id="map" width="240" height="184"></canvas>
+<button class="ic" id="quit" style="top:8px" aria-label="Menüye dön">✕</button><button class="ic" id="snd" style="top:58px" aria-label="Ses">♪</button>
+<div id="msg"></div><div id="note"></div>
+<div class="pad" id="steer"><div id="knob"></div></div>
+<button class="pad rb" id="brake">Fren</button><button class="pad rb" id="drift">Kaydır</button><button class="pad rb" id="item" aria-label="Joker"></button></div>
+<div id="end" hidden><div class="card"><h2 id="et"></h2><ol id="el"></ol><p id="eb" style="margin:0 0 10px"></p><div class="row"><button class="alt" id="back">Araba değiştir</button><button class="go" id="again">Tekrar yarış</button></div></div></div>
+<script type="module">

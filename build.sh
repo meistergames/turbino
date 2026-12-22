@@ -1,0 +1,3 @@
+#!/bin/sh
+# src/ parçalarını tek index.html dosyasında birleştirir
+cat src/head.html src/1base.js src/2world.js src/3cars.js src/4game.js src/5ui.js > index.html

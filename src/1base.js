@@ -1,0 +1,82 @@
+import * as THREE from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const $=i=>document.getElementById(i),V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,smooth=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
+let seed=7;const rnd=()=>{seed=seed*16807%2147483647;return seed/2147483647},rr=(a,b)=>a+(b-a)*rnd(),pick=a=>a[rnd()*a.length|0];
+const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
+/* ölçek: 1 birim ≈ 20 cm. Oyuncak araba ≈ 2 birim, kaldırım ≈ 0.8, ev ≈ 45 */
+
+/* ---------- sahne ---------- */
+const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(65,1,.15,1400);
+scene.fog=new THREE.Fog(0xc9d8df,150,700);
+const sunDir=V(-.62,.5,.42).normalize();
+const sky=new THREE.Mesh(new THREE.SphereGeometry(1000,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{s:{value:sunDir}},
+ vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`varying vec3 d;uniform vec3 s;
+ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
+ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ float fb(vec2 p){float a=.5,r=0.;for(int i=0;i<5;i++){r+=a*n(p);p*=2.1;a*=.5;}return r;}
+ void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(vec3(.80,.89,.92),vec3(.20,.49,.80),pow(y,.55));
+ float g=max(dot(v,s),0.);c+=vec3(1.,.75,.4)*pow(g,8.)*.22+vec3(1.,.95,.8)*smoothstep(.9992,.9996,g)*3.;
+ vec2 q=v.xz/(y+.12)*1.5;float k=smoothstep(.5,.78,fb(q+3.))*smoothstep(.02,.2,y);float sh=fb(q*1.6+s.xz*.4);
+ c=mix(c,mix(vec3(1.),vec3(.74,.8,.88),sh*.8),k*.92);gl_FragColor=vec4(c,1.);
+ #include <colorspace_fragment>
+ }`}));sky.renderOrder=-1;scene.add(sky);
+{const p=new THREE.PMREMGenerator(renderer),s=new THREE.Scene();s.add(sky.clone());
+ const g=new THREE.Mesh(new THREE.CircleGeometry(900,32),new THREE.MeshBasicMaterial({color:0x6d7358}));g.rotation.x=-Math.PI/2;g.position.y=-30;s.add(g);
+ scene.environment=p.fromScene(s,0,.1,2000).texture;scene.environmentIntensity=.62}
+scene.add(new THREE.HemisphereLight(0xe8e6e0,0x7a7355,.7));
+const sun=new THREE.DirectionalLight(0xffdcae,3.9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-46,right:46,top:46,bottom:-46,near:1,far:260});sun.shadow.bias=-.0006;sun.shadow.normalBias=.06;scene.add(sun,sun.target);
+
+/* ---------- dokular (hepsi kodla çizilir) ---------- */
+function tex(size,rep,draw,srgb=true){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');draw(g,size);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t}
+function grain(g,s,amt,n=1){const d=g.getImageData(0,0,s,s),a=d.data;for(let i=0;i<a.length;i+=4){const v=(rnd()-.5)*amt;a[i]+=v;a[i+1]+=v;a[i+2]+=v*n}g.putImageData(d,0,0)}
+const blot=(g,s,n,cols,r0,r1,al)=>{g.globalAlpha=al;for(let i=0;i<n;i++){g.fillStyle=pick(cols);const x=rnd()*s,y=rnd()*s,r=rr(r0,r1);for(const ox of[-s,0,s])for(const oy of[-s,0,s]){if(x+ox<-r||x+ox>s+r||y+oy<-r||y+oy>s+r)continue;g.beginPath();g.ellipse(x+ox,y+oy,r,r*rr(.6,1),0,0,7);g.fill()}}g.globalAlpha=1};
+/* gerçek fotoğraf dokuları: Poly Haven (CC0). tex/<ad>.webp renk, tex/<ad>_n.webp yüzey kabartması */
+const LM=new THREE.LoadingManager(),TL=new THREE.TextureLoader(LM);
+LM.onProgress=(u,a,b)=>{$('lt').textContent=`Mahalle yükleniyor… %${Math.round(a/b*100)}`};
+const photo=(n,rx,ry=rx)=>['','_n'].map((s,i)=>{const t=TL.load('tex/'+n+s+'.webp');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;if(!i)t.colorSpace=THREE.SRGBColorSpace;return t});
+const T={
+ asphalt:tex(1024,1/16,(g,s)=>{g.fillStyle='#77767a';g.fillRect(0,0,s,s);blot(g,s,60,['#6a696e','#858387'],40,150,.12);blot(g,s,9000,['#55545a','#9b989a','#6b6a70','#b0aca8'],1,3.4,.55);grain(g,s,26);
+  g.strokeStyle='#4a494d';g.lineWidth=2.4;for(let k=0;k<3;k++){g.beginPath();let x=rr(200,800),y=rr(200,800),a=rnd()*6;g.moveTo(x,y);for(let i=0;i<14;i++){a+=rr(-.7,.7);x+=Math.cos(a)*14;y+=Math.sin(a)*14;g.lineTo(x,y)}g.stroke()}}),
+ card:tex(256,1,(g,s)=>{for(let i=0;i<120;i++){const a=rnd()*6.28,r=Math.sqrt(rnd())*s*.43,v=rr(120,255)|0;g.fillStyle=`rgb(${v},${v},${v*.92|0})`;g.save();g.translate(s/2+Math.cos(a)*r,s/2+Math.sin(a)*r);g.rotate(rnd()*6.3);g.beginPath();g.ellipse(0,0,rr(9,15),rr(5,8),0,0,7);g.fill();g.restore()}})};
+const std=(o)=>new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,...o});
+const real=(n,rx,ns,o={},ry)=>{const[a,b]=photo(n,rx,ry);return std({map:a,normalMap:b,normalScale:new THREE.Vector2(ns,ns),...o})};
+const M={flat:std(),gloss:std({roughness:.32}),metal:std({roughness:.3,metalness:.85}),glass:std({roughness:.04,metalness:.5}),lit:new THREE.MeshBasicMaterial({vertexColors:true}),
+ asphalt:std({map:T.asphalt,bumpMap:T.asphalt,bumpScale:1.6,roughness:.86}),cobble:real('cobble',1/15,1.5,{roughness:.72}),paver:real('paver',1/11,1.4,{roughness:.7}),
+ path:real('path',1/13,1.5,{roughness:.95}),grass:real('grass',1/34,1.3,{roughness:1}),roof:real('roof',.62,1.5,{roughness:.8}),wood:real('wood',1/7,1.2,{roughness:.62}),wall:real('wall',1/16,1,{roughness:.9},1/4),bark:real('bark',2,1.6,{roughness:.95},3),
+ leaf:std({roughness:1}),card:std({map:T.card,alphaTest:.45,side:THREE.DoubleSide,roughness:.8})};
+
+/* ---------- toplu geometri: yüzlerce parça, az çizim çağrısı ---------- */
+const bins=new Map(),_c=new THREE.Color();
+function put(key,geo,m,color=0xffffff,uvBox=false){
+ let g=geo.index?geo.toNonIndexed():geo.clone();for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);
+ if(m)g.applyMatrix4(m);const n=g.attributes.position.count,p=g.attributes.position,nn=g.attributes.normal;
+ if(!g.attributes.uv||uvBox){const u=new Float32Array(n*2);for(let i=0;i<n;i++){const ax=Math.abs(nn.getX(i)),ay=Math.abs(nn.getY(i)),az=Math.abs(nn.getZ(i));let a=p.getX(i),b=p.getY(i);if(ay>ax&&ay>az)b=p.getZ(i);else if(ax>az)a=p.getZ(i);u[i*2]=a;u[i*2+1]=b}g.setAttribute('uv',new THREE.BufferAttribute(u,2))}
+ _c.set(color);const col=new Float32Array(n*3);for(let i=0;i<n;i++){col[i*3]=_c.r;col[i*3+1]=_c.g;col[i*3+2]=_c.b}g.setAttribute('color',new THREE.BufferAttribute(col,3));
+ g.computeBoundingBox();const b=g.boundingBox,id=key+'|'+Math.floor((b.min.x+b.max.x)/280)+'|'+Math.floor((b.min.z+b.max.z)/280);
+ if(!bins.has(id))bins.set(id,[]);bins.get(id).push(g)}
+function flush(){for(const[id,l]of bins){const m=new THREE.Mesh(mergeGeometries(l),M[id.split('|')[0]]);m.castShadow=!/^(asphalt|cobble|paver|path|grass)/.test(id);m.receiveShadow=!/^(leaf|card)/.test(id);m.matrixAutoUpdate=false;scene.add(m)}bins.clear()}
+const mat=(x,y,z,ry=0,rx=0,rz=0,sx=1,sy=sx,sz=sx)=>new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),V(sx,sy,sz));
+const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d),rbox=(w,h,d,r=.1,s=2)=>new RoundedBoxGeometry(w,h,d,s,r),cyl=(a,b,h,n=16)=>new THREE.CylinderGeometry(a,b,h,n),sph=(r,n=14)=>new THREE.SphereGeometry(r,n,Math.ceil(n*.7));
+
+/* ---------- pist çizgisi ---------- */
+const H=(x,z)=>7*smooth(-38,-120,z);
+const K=1.25,curve=new THREE.CatmullRomCurve3([[-62,0],[0,0],[72,0],[118,-5],[141,-30],[139,-68],[127,-103],[95,-121],[58,-110],[22,-127],[-18,-119],[-55,-106],[-94,-117],[-128,-101],[-138,-62],[-127,-21],[-100,-2]].map(p=>V(p[0]*K,0,p[1]*K)),true,'centripetal');
+const N=1200,LEN=curve.getLength(),DS=LEN/N,TR=[];
+{curve.arcLengthDivisions=4000;curve.updateArcLengths();for(let i=0;i<N;i++){const p=curve.getPointAt(i/N),t=curve.getTangentAt(i/N);
+ const z=p.z,x=p.x,g=smooth(-118,-138,z),e=x>0?smooth(-12,-40,z)*(1-g):0,w=x<0?smooth(-10,-34,z)*(1-g):0;
+ TR.push({x,z,tx:t.x,tz:t.z,ang:Math.atan2(t.z,t.x),hw:13-3*e-4.2*w-4*g,type:z<-126?'path':z<-13?(x>0?'cobble':'paver'):'asphalt'})}
+ for(let i=0;i<N;i++){const a=TR[(i+6)%N].ang,b=TR[(i-6+N)%N].ang;TR[i].k=wrapA(a-b)/(12*DS)}}
+const at=i=>TR[((i%N)+N)%N];
+function P(s,lat=0){const f=((s/DS)%N+N)%N,i=f|0,u=f-i,a=TR[i],b=at(i+1);const x=lerp(a.x,b.x,u),z=lerp(a.z,b.z,u),ang=a.ang+wrapA(b.ang-a.ang)*u;const X=x-Math.sin(ang)*lat,Z=z+Math.cos(ang)*lat;return{x:X,z:Z,y:H(X,Z),ang,hw:lerp(a.hw,b.hw,u)}}
+function locate(x,z,hint=-1){let best=1e9,bi=0;if(hint<0){for(let i=0;i<N;i+=4){const d=(TR[i].x-x)**2+(TR[i].z-z)**2;if(d<best){best=d;bi=i}}hint=bi}best=1e9;for(let j=-14;j<=14;j++){const q=at(hint+j),d=(q.x-x)**2+(q.z-z)**2;if(d<best){best=d;bi=((hint+j)%N+N)%N}}
+ const q=TR[bi],dx=x-q.x,dz=z-q.z,al=dx*q.tx+dz*q.tz;return{i:bi,s:((bi*DS+al)%LEN+LEN)%LEN,lat:-dx*q.tz+dz*q.tx,q}}
+/* rampa: s0→s1 arasında yükselir, sonunda boşluk */
+const RAMPS=[],CIR=[],ROOFS=[],DYN=[];
+function groundY(x,z,s,lat){let y=H(x,z);for(const r of RAMPS){const d=((s-r.s)%LEN+LEN)%LEN;if(d<=r.len&&Math.abs(lat-r.lat)<=r.w)y+=r.h*d/r.len}return y}
