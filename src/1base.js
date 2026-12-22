@@ -66,17 +66,20 @@ const mat=(x,y,z,ry=0,rx=0,rz=0,sx=1,sy=sx,sz=sx)=>new THREE.Matrix4().compose(V
 const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d),rbox=(w,h,d,r=.1,s=2)=>new RoundedBoxGeometry(w,h,d,s,r),cyl=(a,b,h,n=16)=>new THREE.CylinderGeometry(a,b,h,n),sph=(r,n=14)=>new THREE.SphereGeometry(r,n,Math.ceil(n*.7));
 
 /* ---------- pist çizgisi ---------- */
-const H=(x,z)=>7*smooth(-38,-120,z);
-const K=1.25,curve=new THREE.CatmullRomCurve3([[-62,0],[0,0],[72,0],[118,-5],[141,-30],[139,-68],[127,-103],[95,-121],[58,-110],[22,-127],[-18,-119],[-55,-106],[-94,-117],[-128,-101],[-138,-62],[-127,-21],[-100,-2]].map(p=>V(p[0]*K,0,p[1]*K)),true,'centripetal');
-const N=1200,LEN=curve.getLength(),DS=LEN/N,TR=[];
-{curve.arcLengthDivisions=4000;curve.updateArcLengths();for(let i=0;i<N;i++){const p=curve.getPointAt(i/N),t=curve.getTangentAt(i/N);
- const z=p.z,x=p.x,g=smooth(-118,-138,z),e=x>0?smooth(-12,-40,z)*(1-g):0,w=x<0?smooth(-10,-34,z)*(1-g):0;
- TR.push({x,z,tx:t.x,tz:t.z,ang:Math.atan2(t.z,t.x),hw:13-3*e-4.2*w-4*g,type:z<-126?'path':z<-13?(x>0?'cobble':'paver'):'asphalt'})}
+const H=(x,z)=>7*smooth(-38,-120,z)+1.7*Math.sin(x*.05+.6)*smooth(-126,-158,z);
+/* pist noktaları: [x, z, yarı genişlik]. Dar yerler tuzak jokerlerin, geniş yerler hız ve drift'in yeri */
+const CP=[[-78,0,14],[0,0,14],[62,0,12.5],[112,0,7],[142,-3,11],[172,-24,14.5],[180,-60,10.5],[168,-88,6],[178,-116,11],[164,-142,12],
+ [132,-150,4.6],[104,-134,8],[79,-144,11],[66,-172,13],[36,-188,9],[6,-177,5],[-6,-148,8.5],[-34,-134,14.5],[-62,-146,12],[-72,-174,5],[-102,-190,9.5],[-136,-178,13.5],[-156,-150,9],
+ [-168,-112,4.8],[-160,-78,8.5],[-172,-46,11],[-158,-20,13.5],[-125,-2,12.5]];
+const curve=new THREE.CatmullRomCurve3(CP.map(p=>V(p[0],0,p[1])),true,'centripetal');
+const N=1400,TR=[],SP=[];curve.arcLengthDivisions=6000;curve.updateArcLengths();const LEN=curve.getLength(),DS=LEN/N;
+{const n=CP.length;let pt=0;SP.push(0);for(let i=0;i<N;i++){const u=i/N,t=curve.getUtoTmapping(u,null)*n,j=Math.floor(t)%n,f=t-Math.floor(t),p=curve.getPointAt(u),d=curve.getTangentAt(u),x=p.x,z=p.z;while(SP.length<n&&t>=SP.length)SP.push(i*DS);
+ TR.push({x,z,tx:d.x,tz:d.z,ang:Math.atan2(d.z,d.x),hw:lerp(CP[j][2],CP[(j+1)%n][2],f*f*(3-2*f)),type:z<-128?'path':z<-13?(x>0?'cobble':'paver'):'asphalt'})}
  for(let i=0;i<N;i++){const a=TR[(i+6)%N].ang,b=TR[(i-6+N)%N].ang;TR[i].k=wrapA(a-b)/(12*DS)}}
 const at=i=>TR[((i%N)+N)%N];
 function P(s,lat=0){const f=((s/DS)%N+N)%N,i=f|0,u=f-i,a=TR[i],b=at(i+1);const x=lerp(a.x,b.x,u),z=lerp(a.z,b.z,u),ang=a.ang+wrapA(b.ang-a.ang)*u;const X=x-Math.sin(ang)*lat,Z=z+Math.cos(ang)*lat;return{x:X,z:Z,y:H(X,Z),ang,hw:lerp(a.hw,b.hw,u)}}
 function locate(x,z,hint=-1){let best=1e9,bi=0;if(hint<0){for(let i=0;i<N;i+=4){const d=(TR[i].x-x)**2+(TR[i].z-z)**2;if(d<best){best=d;bi=i}}hint=bi}best=1e9;for(let j=-14;j<=14;j++){const q=at(hint+j),d=(q.x-x)**2+(q.z-z)**2;if(d<best){best=d;bi=((hint+j)%N+N)%N}}
  const q=TR[bi],dx=x-q.x,dz=z-q.z,al=dx*q.tx+dz*q.tz;return{i:bi,s:((bi*DS+al)%LEN+LEN)%LEN,lat:-dx*q.tz+dz*q.tx,q}}
 /* rampa: s0→s1 arasında yükselir, sonunda boşluk */
-const RAMPS=[],CIR=[],ROOFS=[],DYN=[];
+const RAMPS=[],CIR=[],ROOFS=[],DYN=[],WET=[];
 function groundY(x,z,s,lat){let y=H(x,z);for(const r of RAMPS){const d=((s-r.s)%LEN+LEN)%LEN;if(d<=r.len&&Math.abs(lat-r.lat)<=r.w)y+=r.h*d/r.len}return y}

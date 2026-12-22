@@ -26,6 +26,8 @@ Yerelde denemek için: `python3 -m http.server`, sonra `http://localhost:8000`.
 
 ## Sık ayarlar
 
+- Pist: `1base.js` → `CP`, her nokta `[x, z, yarı genişlik]`. `SP[i]` o noktanın pist üzerindeki yeri, eşyalar buna göre dizilir (`2world.js` → `props`)
+- Su birikintileri: `wet(yer, yan, yarıçap)`, rampalar: `ramp(yer, yan, uzunluk, yarı genişlik, yükseklik)`
 - Araba özellikleri: `3cars.js` → `CARS`, `st: [hız, tutuş, denge]`
 - Genel hız: `4game.js` → `step` içindeki `base` ve `acc`
 - Joker sıklığı: `4game.js` → `giveItem`
