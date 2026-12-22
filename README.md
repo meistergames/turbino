@@ -3,7 +3,7 @@
 Oyuncak arabalarla dev bir mahallede geçen 3D yarış oyunu. Tarayıcıda çalışır (three.js), telefonda ve bilgisayarda oynanır.
 
 - 1 pist (sokak), 8 araba, 5 rakip, 3 zorluk
-- Jokerler: yağ, bomba, roket, turbo, ses dalgası
+- Jokerler: yağ, bomba, roket, turbo, ses dalgası, bowling topu
 - Telefon: gaz otomatik, solda direksiyon, sağda joker, kaydırma, fren
 - Drift turbosu: virajda kaydır, enerji dolsun, bırakınca turbo (mavi, turuncu, mor)
 - Bilgisayar: ok tuşları, boşluk (kaydırma), Enter (joker)
