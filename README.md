@@ -6,6 +6,7 @@ Oyuncak arabalarla dev bir mahallede geçen 3D yarış oyunu. Tarayıcıda çal�
 - Jokerler: yağ, bomba, roket, turbo, ses dalgası, bowling topu
 - Telefon: gaz otomatik, solda direksiyon, sağda joker, kaydırma, fren
 - Drift turbosu: virajda kaydır, enerji dolsun, bırakınca turbo (mavi, turuncu, mor)
+- Çevrimiçi: 2–6 oyuncu, 4 harfli oda kodu veya davet linki, boş yerleri botlar doldurur
 - Bilgisayar: ok tuşları, boşluk (kaydırma), Enter (joker)
 
 ## Dosyalar
@@ -25,7 +26,9 @@ Oyuncak arabalarla dev bir mahallede geçen 3D yarış oyunu. Tarayıcıda çal�
 | `src/4game.js` | Ses, parçacıklar, jokerler, sürüş fiziği (`step`), rakipler (`ai`) |
 | `src/5ui.js` | Görüntü efektleri, kamera, menü, kontroller, oyun döngüsü |
 | `src/6kupa.js` | Kupa modu: pist sırası (`CUPO`), puanlar (`PTS`), puan tablosu, kürsü |
+| `src/6net.js` | Çevrimiçi yarış: oda, eşitleme, uzaktaki arabalar (`remStep`), joker olayları |
 | `src/7son.js` | Açılış |
+| `lib/` | PeerJS 1.5.5 (telefonları doğrudan bağlar) |
 | `ico/` | Arayüz ikonları, `tools/ikon.html` içindeki 3D modellerden üretilir |
 | `tex/` | Fotoğraf dokuları (renk ve `_n` kabartma) |
 
@@ -43,6 +46,10 @@ Yerelde denemek için: `python3 -m http.server`, sonra `http://localhost:8000`.
 - Drift turbosu: `4game.js` → `DT` (dolma eşikleri), turbo süreleri `step` içinde
 - Rakip zorluğu: `4game.js` → `LVL`
 
+## Çevrimiçi nasıl çalışır
+
+Telefonlar WebRTC ile doğrudan bağlanır; PeerJS'in ücretsiz sunucusu sadece birbirlerini bulmalarını sağlar. Herkes kendi arabasını hesaplar, odayı kuran botları yürütür. İsabete vurulan arabanın sahibi karar verir. Oyunun bir web adresinde durması gerekir (GitHub Pages), Claude önizlemesinde bağlantı kapalıdır.
+
 ## Kaynaklar
 
-Dokular [Poly Haven](https://polyhaven.com), CC0. 3D motor [three.js](https://threejs.org), MIT.
+Dokular [Poly Haven](https://polyhaven.com), CC0. 3D motor [three.js](https://threejs.org), MIT. Bağlantı [PeerJS](https://peerjs.com), MIT.
