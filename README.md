@@ -24,6 +24,8 @@ Oyuncak arabalarla dev bir mahallede geçen 3D yarış oyunu. Tarayıcıda çal�
 | `src/4pist.js` | Pist yükleme (`loadTrack`), yeni pist `TRACKS.push` ile eklenir |
 | `src/4game.js` | Ses, parçacıklar, jokerler, sürüş fiziği (`step`), rakipler (`ai`) |
 | `src/5ui.js` | Görüntü efektleri, kamera, menü, kontroller, oyun döngüsü |
+| `src/6kupa.js` | Kupa modu: pist sırası (`CUPO`), puanlar (`PTS`), puan tablosu, kürsü |
+| `src/7son.js` | Açılış |
 | `ico/` | Arayüz ikonları, `tools/ikon.html` içindeki 3D modellerden üretilir |
 | `tex/` | Fotoğraf dokuları (renk ve `_n` kabartma) |
 

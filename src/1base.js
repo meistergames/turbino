@@ -99,6 +99,6 @@ const SURF={asphalt:()=>({g:1,d:0,c:1}),cobble:()=>({g:1,d:0,c:1}),paver:()=>({g
  kaucuk:()=>({g:1.04,d:0,c:1}),wood:()=>({g:1,d:0,c:1}),metal:(sH,sG)=>({g:8.5/(5+sG*1.05),d:0,c:1.2,v:1.16}),
  kum:(sH,sG,sB,of=0)=>({g:.62+.34*of,d:.2-.17*of,c:.9,dust:[.86,.76,.56]}),
  beton:(sH,sG)=>({g:.86+sG*.02,d:0,c:1,v:1+(7-sH)*.013}),izgara:(sH,sG,sB)=>({g:1,d:Math.max(0,.17-.021*sB),c:.9}),
- derin:(sH,sG,sB,of=0)=>({g:.62+.3*of,d:Math.max(.01,.21-.08*of-.0125*sB),c:.9,dust:[.86,.76,.56]}),islak:(sH,sG)=>({g:1,d:0,c:1.1,v:1.04}),havlu:()=>({g:1.15,d:0,c:1,v:1.06}),
+ derin:(sH,sG,sB,of=0)=>({g:.62+.3*of,d:Math.max(.01,.17-.065*of-.0105*sB),c:.9,dust:[.86,.76,.56]}),islak:(sH,sG)=>({g:1,d:0,c:1.1,v:1.04}),havlu:()=>({g:1.15,d:0,c:1,v:1.06}),
  rug:(sH,sG,sB)=>({g:1.1,d:.13-sB*.011,c:.8,dust:[.8,.74,.7]})};
 const surfAt=(x,z,i)=>{for(const r of RUGS)if(r.r?(x-r.x)**2+(z-r.z)**2<r.r*r.r:Math.abs(x-r.x)<r.w/2&&Math.abs(z-r.z)<r.d/2)return r.k||'rug';return TRACK.surf?TRACK.surf(x,z,i):at(i).type};
