@@ -5,6 +5,7 @@ Oyuncak arabalarla dev bir mahallede geçen 3D yarış oyunu. Tarayıcıda çal�
 - 1 pist (sokak), 8 araba, 5 rakip, 3 zorluk
 - Jokerler: yağ, bomba, roket, turbo, ses dalgası
 - Telefon: gaz otomatik, solda direksiyon, sağda joker, kaydırma, fren
+- Drift turbosu: virajda kaydır, enerji dolsun, bırakınca turbo (mavi, turuncu, mor)
 - Bilgisayar: ok tuşları, boşluk (kaydırma), Enter (joker)
 
 ## Dosyalar
@@ -17,6 +18,7 @@ Oyuncak arabalarla dev bir mahallede geçen 3D yarış oyunu. Tarayıcıda çal�
 | `src/3cars.js` | 8 araba: özellikler (`CARS`) ve modeller |
 | `src/4game.js` | Ses, parçacıklar, jokerler, sürüş fiziği (`step`), rakipler (`ai`) |
 | `src/5ui.js` | Görüntü efektleri, kamera, menü, kontroller, oyun döngüsü |
+| `ico/` | Arayüz ikonları, `tools/ikon.html` içindeki 3D modellerden üretilir |
 | `tex/` | Fotoğraf dokuları (renk ve `_n` kabartma) |
 
 `index.html` elle düzenlenmez. `src/` içinde değişiklik yapıp `./build.sh` çalıştırılır.
@@ -27,6 +29,7 @@ Yerelde denemek için: `python3 -m http.server`, sonra `http://localhost:8000`.
 - Araba özellikleri: `3cars.js` → `CARS`, `st: [hız, tutuş, denge]`
 - Genel hız: `4game.js` → `step` içindeki `base` ve `acc`
 - Joker sıklığı: `4game.js` → `giveItem`
+- Drift turbosu: `4game.js` → `DT` (dolma eşikleri), turbo süreleri `step` içinde
 - Rakip zorluğu: `4game.js` → `LVL`
 
 ## Kaynaklar

@@ -50,6 +50,9 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 #load{background:#11151b}#menu h1{background:none;padding:0;transform:none;font-style:italic;text-shadow:0 2px 14px #0009}.pick strong{font-size:34px;font-style:italic}.pick span{opacity:.8}
 .arrow{background:#ffffff1f;color:#fff}.bar{height:6px;background:#ffffff26}.seg,.alt{background:#ffffff17;color:#fff}.seg button{color:#fff}.seg button[aria-pressed=true]{background:#fff;color:#11151b;box-shadow:none}
 .go{color:#170b05;font-style:italic;font-size:24px}#end li.me{color:#170b05}#pos,#msg{font-style:italic}.ic,.rb,#steer{background:#0c0f1385;border-color:#ffffff59;border-width:2px}#knob{background:#fffffff0}#item.on{background:#fff}#stats{font-size:16px}
+.ic{display:grid;place-items:center;padding:0}#steer{width:190px;height:158px;bottom:12px;left:8px;background:none!important;border:0}#knob{position:absolute;inset:0;margin:auto;width:156px;height:156px;background:none!important;box-shadow:none;border-radius:50%;filter:drop-shadow(0 5px 8px #0008);opacity:.94;pointer-events:none;will-change:transform}
+.rb img{width:82%;height:82%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 4px #0007)}#item{width:96px;height:96px}#item.on{background:#0c0f13b0;border:3px solid var(--sun)}#item.on img{width:88%;height:88%}.rb.down{background:#ffffff4d}
+#drift::before{content:"";position:absolute;inset:-7px;border-radius:50%;--c:#40b3ff;background:conic-gradient(var(--c) var(--p,0%),#0000 0);-webkit-mask:radial-gradient(closest-side,#0000 86%,#000 88%);mask:radial-gradient(closest-side,#0000 86%,#000 88%)}#drift[data-l="1"]::before{--c:#ff8014}#drift[data-l="2"]::before,#drift[data-l="3"]::before{--c:#d94dff}#drift[data-l="1"]{border-color:#40b3ff}#drift[data-l="2"]{border-color:#ff8014}#drift[data-l="3"]{border-color:#d94dff;box-shadow:0 0 22px #d94dff}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head><body>
@@ -60,9 +63,9 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 <div class="stats"><div>Hız<div class="bar"><i id="b0"></i></div></div><div>Yol tutuşu<div class="bar"><i id="b1"></i></div></div><div>Denge<div class="bar"><i id="b2"></i></div></div></div>
 <div class="row"><div class="seg" id="diff"><button>Kolay</button><button>Normal</button><button>Zor</button></div><button class="go" id="go">Yarış</button></div></div></div>
 <div id="hud" hidden><div id="pos"></div><div id="lap"></div><canvas id="map" width="240" height="184"></canvas>
-<button class="ic" id="quit" style="top:8px" aria-label="Menüye dön">✕</button><button class="ic" id="snd" style="top:58px" aria-label="Ses">♪</button>
+<button class="ic" id="quit" style="top:8px" aria-label="Menüye dön">✕</button><button class="ic" id="snd" style="top:58px" aria-label="Ses"><svg viewBox="0 0 24 24" width="24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 9q2.5 3 0 6M18.6 6.5q4.6 5.500 0 11" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
 <div id="msg"></div><div id="note"></div>
-<div class="pad" id="steer"><div id="knob"></div></div>
-<button class="pad rb" id="brake">Fren</button><button class="pad rb" id="drift">Kaydır</button><button class="pad rb" id="item" aria-label="Joker"></button></div>
+<div class="pad" id="steer"><img id="knob" src="ico/wheel.webp" alt="Direksiyon"></div>
+<button class="pad rb" id="brake" aria-label="Fren"><img src="ico/brake.webp" alt=""></button><button class="pad rb" id="drift" aria-label="Kaydır"><img src="ico/drift.webp" alt=""></button><button class="pad rb" id="item" aria-label="Joker"></button></div>
 <div id="end" hidden><div class="card"><h2 id="et"></h2><ol id="el"></ol><p id="eb" style="margin:0 0 10px"></p><div class="row"><button class="alt" id="back">Araba değiştir</button><button class="go" id="again">Tekrar yarış</button></div></div></div>
 <script type="module">

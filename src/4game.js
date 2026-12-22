@@ -18,7 +18,7 @@ function particles(dt){for(let i=0;i<PN;i++){const p=pp[i];if(p.t<=0){ps[i]=0;pc
 const R=(a=1)=>(Math.random()-.5)*2*a;
 
 /* ---------- jokerler ---------- */
-const ITEMS={oil:{n:'Yağ',svg:'<path d="M27 5c9 13 15 20 15 28a15 15 0 0 1-30 0C12 25 18 18 27 5z" fill="#1c1a22"/><path d="M20 33a8 8 0 0 0 7 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>'},bomb:{n:'Bomba',svg:'<circle cx="25" cy="32" r="16" fill="#1c1a22"/><path d="M35 19l5-6q5-3 8 2" stroke="#7a4a2b" stroke-width="4" fill="none"/><circle cx="48" cy="14" r="4" fill="#e2352b"/><path d="M16 29a10 10 0 0 1 7-7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>'},rocket:{n:'Roket',svg:'<path d="M44 8c-13 0-22 8-28 19l9 10c11-6 19-15 19-29z" fill="#e8e4d8" stroke="#1c1a22" stroke-width="3"/><path d="M17 26l-9 3 7 5zM27 36l-3 10-5-8z" fill="#c8401c"/><circle cx="33" cy="20" r="4" fill="#1f6fb8"/><path d="M15 38l-8 8" stroke="#c8401c" stroke-width="5"/>'},turbo:{n:'Turbo',svg:'<path d="M31 3L11 31h13l-4 20 23-30H29z" fill="#e2352b"/>'},wave:{n:'Ses dalgası',svg:'<path d="M7 21h9l12-10v32L16 33H7z" fill="#1c1a22"/><path d="M34 18q7 9 0 18M41 12q12 15 0 30" stroke="#1f6fb8" stroke-width="4.5" fill="none" stroke-linecap="round"/>'}};
+const ITEMS={oil:{n:'Yağ'},bomb:{n:'Bomba'},rocket:{n:'Roket'},turbo:{n:'Turbo'},wave:{n:'Ses dalgası'}};
 const rocketM=()=>{const g=new THREE.Group(),a=(ge,c,x)=>{const m=new THREE.Mesh(ge,new THREE.MeshStandardMaterial({color:c,roughness:.4}));m.position.x=x;m.castShadow=true;g.add(m)};const b=cyl(.26,.26,1.2,10),t=new THREE.ConeGeometry(.26,.55,10);b.rotateZ(Math.PI/2);t.rotateZ(-Math.PI/2);a(b,0xd8d4c8,0);a(t,0xc8401c,.87);a(box(.4,.9,.07),0xc8401c,-.5);a(box(.4,.07,.9),0xc8401c,-.5);return g};
 const boxes=[],oils=[],bombs=[],waves=[];
 const boxTex=tex2(256,256,g=>{const l=g.createLinearGradient(0,0,256,256);l.addColorStop(0,'#20262e');l.addColorStop(1,'#0e1115');g.fillStyle=l;g.fillRect(0,0,256,256);g.strokeStyle='#ff5a1f';g.lineWidth=16;g.beginPath();g.roundRect(16,16,224,224,34);g.stroke();g.fillStyle='#fff';g.font='800 176px "Saira Condensed",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('?',128,138)});
@@ -29,7 +29,7 @@ const bombG=sph(.55,18),bombM=new THREE.MeshStandardMaterial({color:0x18181c,rou
 function rankOf(c){return cars.filter(o=>o!==c&&score(o)>score(c)).length}
 const score=c=>c.fin?1e7-c.fin:c.prog;
 /* geride olana saldırı ve hız, öndekine savunma */
-function giveItem(c){const r=rankOf(c)/(cars.length-1),w={oil:1.5-1.1*r,bomb:1.1+.4*r,rocket:.9+1.1*r,turbo:.8+1.4*r,wave:1.2};if(c.lastItem)w[c.lastItem]*=.12;let t=Math.random()*Object.values(w).reduce((a,b)=>a+b);for(const k in w)if((t-=w[k])<0){c.item=k;break}c.item??='wave';c.lastItem=c.item;c.hold=.8+Math.random()*3.5;if(c===player){sfx.pick();hudItem()}}
+function giveItem(c){const r=rankOf(c)/(cars.length-1),w={oil:1.5-1.1*r,bomb:1.1+.4*r,rocket:.9+1.1*r,turbo:.8+1.4*r,wave:1.2};if(c.lastItem)w[c.lastItem]*=.12;let t=Math.random()*Object.values(w).reduce((a,b)=>a+b);for(const k in w)if((t-=w[k])<0){c.item=k;break}c.item??='wave';c.lastItem=c.item;c.hold=(.8+Math.random()*3.5)*LVL[level].use;if(c===player){sfx.pick();hudItem()}}
 function useItem(c){const k=c.item;if(!k||c.spin>0||c.flip>0||c.fin)return;c.item=null;const fx=Math.cos(c.h),fz=Math.sin(c.h);if(c===player)hudItem();
  if(k==='turbo'){c.boost=1.9;sfx.boost(near(c))}
  if(k==='oil'){const x=c.x-fx*2.6,z=c.z-fz*2.6,m=new THREE.Mesh(oilG,oilM);m.position.set(x,H(x,z)+.09,z);m.rotation.y=Math.random()*6;m.scale.setScalar(.2);m.receiveShadow=true;scene.add(m);oils.push({m,x,z,t:28,by:c,safe:1});sfx.oil(near(c))}
@@ -48,8 +48,9 @@ function items(dt){
 
 /* ---------- araba fiziği ---------- */
 let cars=[],player=null,time=0,raceT=0,state='load',shake=0,laps=3;const inp={l:0,r:0,ax:0,brake:0,drift:0};
-const LVL=[{v:.88,a:.9,rub:.05},{v:.965,a:1,rub:.06},{v:1.03,a:1.12,rub:.05}];let level=1;
+const LVL=[{v:.8,a:.72,rub:.1,use:2.4},{v:.88,a:.84,rub:.09,use:1.5},{v:1,a:1.05,rub:.06,use:1}];let level=1;
 function newCar(def,slot){const g=makeCar(def),s=-7-slot*4.6,p=P(s,(slot%2?1:-1)*4.2);return{def,g,x:p.x,y:p.y,z:p.z,h:p.ang,vx:0,vz:0,vy:0,air:false,i:locate(p.x,p.z).i,s:(s%LEN+LEN)%LEN,lat:0,prog:s,item:null,spin:0,flip:0,ft:1,boost:0,inv:0,sd:1,st:0,pit:0,rol:0,roll:0,stuck:0,fin:0,hold:0,tl:R(3),lt:0,lapT:0,best:0,lap:0,sk:.93+Math.random()*.07,drift:0,thr:0}}
+const DT=[.55,1.25,2.2],DCOL=[0,[.25,.7,1],[1,.5,.08],[.85,.3,1]],driftLv=c=>DT.filter(t=>(c.dch||0)>=t).length;
 function step(c,dt){const[sH,sG,sB]=c.def.st,go=state==='race'||state==='end';let thr=0,brk=0,ste=0,dr=0;
  if(go){if(c===player&&!c.fin&&!auto){ste=clamp(inp.r-inp.l+inp.ax,-1,1);thr=inp.brake?0:1;brk=inp.brake;dr=inp.drift}else[thr,ste,dr]=ai(c,dt)}
  c.inv=Math.max(0,c.inv-dt);c.boost=Math.max(0,c.boost-dt);const dis=c.spin>0||c.flip>0;if(c.spin>0)c.spin-=dt;if(dis){thr=0;ste=0;dr=0}
@@ -58,10 +59,13 @@ function step(c,dt){const[sH,sG,sB]=c.def.st,go=state==='race'||state==='end';le
  c.st=lerp(c.st,ste,1-Math.exp(-dt*(9+sG*.4)));c.thr=thr;
  if(!c.air){if(thr)vf+=acc*Math.max(-.7,1-vf/vmax)*dt;else vf-=vf*(dis?1.5:.55)*dt;if(brk)vf=Math.max(-9,vf-42*dt);if(thr===-1)vf-=60*dt;
   /* yüksek hızda sert direksiyon arkayı koparır: tutuş özelliği burada hissedilir */
-  const sp=Math.abs(vf),load=Math.abs(c.st)*sp/41,slip=clamp(load*1.25-(.42+sG*.055),0,.75);c.drift=lerp(c.drift,dr&&sp>10?1:slip*.9,1-Math.exp(-dt*7));
-  const grip=(5+sG*1.05)*(1-.78*c.drift)*(dis?.25:1);const nl=vl*Math.exp(-grip*dt);vf+=Math.abs(vl-nl)*.28*Math.sign(vf||1);vl=nl;
-  const tr=(1.75+sG*.085+(dr?.95:0))*clamp(sp/9,0,1)*(1-.18*clamp(sp/48,0,1))*Math.sign(vf||1);c.h+=c.st*tr*dt;vf-=vf*Math.abs(c.st)*(.16+c.drift*.22)*dt}
+  const sp=Math.abs(vf),load=Math.abs(c.st)*sp/41,slip=clamp(load*1.25-(.42+sG*.055+(c.boost>0?.35:0)),0,.75);c.drift=lerp(c.drift,dr&&sp>10?.78:slip*.9,1-Math.exp(-dt*7));
+  const grip=(5+sG*1.05)*(c.boost>0&&!dr?1.45:1)*(1-.78*c.drift)*(dis?.25:1);const nl=vl*Math.exp(-grip*dt);vf+=Math.abs(vl-nl)*(dr?.6:.28)*Math.sign(vf||1);vl=nl;
+  const tr=(1.75+sG*.085+(dr?.55:0))*clamp(sp/9,0,1)*(1-.18*clamp(sp/48,0,1))*Math.sign(vf||1);c.h+=c.st*tr*dt;vf-=vf*Math.abs(c.st)*(.16+c.drift*(dr?.04:.22))*dt;
+  /* drift turbosu: kaydırdıkça dolar, bırakınca ateşlenir. Düşük tutuşlu araba daha çabuk doldurur */
+  if(dr&&sp>13&&Math.abs(c.st)>.22&&c.drift>.5){c.dch=Math.min(2.6,(c.dch||0)+dt*(.75+(10-sG)*.07)*(.6+Math.abs(c.st)*.6));if(Math.random()<dt*70&&driftLv(c)){const k=DCOL[driftLv(c)],e=Math.random()<.5?-1:1;puff(c.x-fx*.75-fz*.5*e,c.y+.15,c.z-fz*.75+fx*.5*e,-fx*3+R(2.5),2+Math.random()*3,-fz*3+R(2.5),.32,.2,.05,k[0],k[1],k[2],1,12)}}}
  else c.h+=c.st*.5*dt;
+ if(dis)c.dch=0;else if(!dr&&c.dch){const l=driftLv(c);if(l){c.boost=Math.max(c.boost,[0,.55,.95,1.5][l]);sfx.boost(near(c)*(.5+l*.16));if(c===player)buzz(15*l)}c.dch=0}
  /* hız vektörü eski yön ekseninde: burun dönünce yan kayma kendiliğinden doğar */
  c.vx=vf*fx-vl*fz;c.vz=vf*fz+vl*fx;
  const ox=c.x,oz=c.z;c.x+=c.vx*dt;c.z+=c.vz*dt;let L=locate(c.x,c.z,c.i),gy=groundY(c.x,c.z,L.s,L.lat);
@@ -95,9 +99,10 @@ function ai(c,dt){const L=LVL[level],v=Math.hypot(c.vx,c.vz);c.lt-=dt;if(c.lt<=0
  for(const o of CIR)dodge(o.x,o.z,o.r);if(level)for(const o of oils)dodge(o.x,o.z,2);for(const r of RAMPS){const d=wrapS(r.s+r.len/2-c.s);if(d>-r.len&&d<8+v&&Math.abs(c.lat-r.lat)<r.w+1.6){const near=wrapS(r.s-c.s)>9;tl=near&&Math.abs(c.lat-r.lat)>r.w-.8?r.lat+Math.sign(c.lat-r.lat||1)*(r.w+1.8):r.lat}else if(d>-r.len&&d<8+v&&Math.abs(tl-r.lat)<r.w+1.8)tl=r.lat+Math.sign(c.lat-r.lat)*(r.w+2)}
  for(const o of cars)if(o!==c){const d=o.prog-c.prog;if(d>0&&d<6&&Math.abs(o.lat-c.lat)<1.7&&Math.hypot(o.vx,o.vz)<v+1)tl+=o.lat>c.lat?-2.6:2.6}
  tl=clamp(tl,-(q.hw-1.4),q.hw-1.4);const g=P(c.s+look,tl),e=wrapA(Math.atan2(g.z-c.z,g.x-c.x)-c.h);let mk=0;for(let j=4;j<v*.85/DS;j+=5)mk=Math.max(mk,Math.abs(at(c.i+j).k));
- const vc=Math.sqrt((34+c.def.st[1]*3.1)*L.a/Math.max(mk,.008)),gap=player?clamp((c.prog-player.prog)/60,-1,1):0;c.lim=c===player?1:L.v*c.sk*(1-gap*L.rub*(gap>0?1.5:1));if(c.fin)c.lim=.6;
+ const vc=Math.sqrt((34+c.def.st[1]*3.1)*L.a/Math.max(mk,.008))*(c.boost>0?1.15:1),gap=player?clamp((c.prog-player.prog)/60,-1,1):0;c.lim=c===player?1:L.v*c.sk*(1-gap*L.rub*(gap>0?1.5:1));if(c.fin)c.lim=.6;
  if(c.item&&!c.fin&&(c!==player||auto)){c.hold-=dt;if(c.hold<0){let ok=true;const hi=c.item;if(hi==='turbo')ok=mk<.016;if(hi==='oil')ok=cars.some(o=>c.prog-o.prog>2&&c.prog-o.prog<26)||c.hold<-7;if(hi==='wave')ok=cars.some(o=>o!==c&&Math.hypot(o.x-c.x,o.z-c.z)<13);if(hi==='bomb'||hi==='rocket')ok=cars.some(o=>Math.abs(o.prog-c.prog)<60&&o!==c);if(ok)useItem(c)}}
- return[v>vc*1.12?-1:v>vc?0:1,clamp(e*2.7,-1,1),0]}
+ return[v>vc*1.12?-1:v>vc?0:1,clamp(e*2.7,-1,1),c===player&&testDrift&&Math.abs(at(c.i+5).k)>.011?1:0]}
+let testDrift=false;
 function collide(){for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){const a=cars[i],b=cars[j],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)||.01;if(d<1.55&&Math.abs(a.y-b.y)<1.1){const nx=dx/d,nz=dz/d,ma=2+a.def.st[2],mb=2+b.def.st[2],o=1.55-d,t=ma+mb;a.x-=nx*o*mb/t;a.z-=nz*o*mb/t;b.x+=nx*o*ma/t;b.z+=nz*o*ma/t;const v=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;if(v>0){const J=v*1.35/t;a.vx-=nx*J*mb;a.vz-=nz*J*mb;b.vx+=nx*J*ma;b.vz+=nz*J*ma;if(v>5){sfx.hit(near(a)*clamp(v/20,0,1));if(a===player||b===player)shake=Math.max(shake,v*.015)}}}}}
 function dyn(dt){for(const o of DYN){for(const c of cars){const dx=o.x-c.x,dz=o.z-c.z,rr2=o.r+.8,d=Math.hypot(dx,dz)||.01;if(d<rr2&&Math.abs(o.y-c.y)<o.r+1){const nx=dx/d,nz=dz/d,v=(c.vx-o.vx)*nx+(c.vz-o.vz)*nz;o.x=c.x+nx*rr2;o.z=c.z+nz*rr2;if(v>0){o.vx+=nx*v*1.5;o.vz+=nz*v*1.5;o.vy=Math.min(9,v*.28);c.vx-=nx*v*o.mass;c.vz-=nz*v*o.mass;o.tilt!==undefined&&(o.fall=1);sfx.hit(near(c)*.4)}}}
   const sp=Math.hypot(o.vx,o.vz);if(sp<.05&&!o.vy&&!o.dirty)continue;o.dirty=false;const g0=o.roll?o.r:0;o.x+=o.vx*dt;o.z+=o.vz*dt;o.vy-=26*dt;o.y+=o.vy*dt;const g=H(o.x,o.z)+g0;if(o.y<g){o.y=g;o.vy=o.vy<-3?-o.vy*.45:0}const f=Math.exp(-dt*(o.roll?.55:2.6));o.vx*=f;o.vz*=f;const l=locate(o.x,o.z,o.i);o.i=l.i;const w=l.q.hw-o.r;if(Math.abs(l.lat)>w){const s=Math.sign(l.lat),nx=-l.q.tz*s,nz=l.q.tx*s,e=Math.abs(l.lat)-w,v=o.vx*nx+o.vz*nz;o.x-=nx*e;o.z-=nz*e;if(v>0){o.vx-=nx*v*1.6;o.vz-=nz*v*1.6}}
