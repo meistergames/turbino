@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const $=i=>document.getElementById(i),V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,smooth=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
 let seed=7;const rnd=()=>{seed=seed*16807%2147483647;return seed/2147483647},rr=(a,b)=>a+(b-a)*rnd(),pick=a=>a[rnd()*a.length|0];
@@ -26,10 +27,11 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(1000,32,20),new THREE.ShaderMa
  c=mix(c,mix(vec3(1.),vec3(.74,.8,.88),sh*.8),k*.92);gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
  }`}));sky.renderOrder=-1;scene.add(sky);
+const ENV={},WORLD=new THREE.Group();scene.add(WORLD);
 {const p=new THREE.PMREMGenerator(renderer),s=new THREE.Scene();s.add(sky.clone());
  const g=new THREE.Mesh(new THREE.CircleGeometry(900,32),new THREE.MeshBasicMaterial({color:0x6d7358}));g.rotation.x=-Math.PI/2;g.position.y=-30;s.add(g);
- scene.environment=p.fromScene(s,0,.1,2000).texture;scene.environmentIntensity=.62}
-scene.add(new THREE.HemisphereLight(0xe8e6e0,0x7a7355,.7));
+ ENV.dis=p.fromScene(s,0,.1,2000).texture;ENV.ic=p.fromScene(new RoomEnvironment(),.04).texture}
+const hemi=new THREE.HemisphereLight(0xe8e6e0,0x7a7355,.7);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffdcae,3.9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-46,right:46,top:46,bottom:-46,near:1,far:260});sun.shadow.bias=-.0006;sun.shadow.normalBias=.06;scene.add(sun,sun.target);
 
@@ -47,7 +49,7 @@ const T={
  card:tex(256,1,(g,s)=>{for(let i=0;i<120;i++){const a=rnd()*6.28,r=Math.sqrt(rnd())*s*.43,v=rr(120,255)|0;g.fillStyle=`rgb(${v},${v},${v*.92|0})`;g.save();g.translate(s/2+Math.cos(a)*r,s/2+Math.sin(a)*r);g.rotate(rnd()*6.3);g.beginPath();g.ellipse(0,0,rr(9,15),rr(5,8),0,0,7);g.fill();g.restore()}})};
 const std=(o)=>new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,...o});
 const real=(n,rx,ns,o={},ry)=>{const[a,b]=photo(n,rx,ry);return std({map:a,normalMap:b,normalScale:new THREE.Vector2(ns,ns),...o})};
-const M={flat:std(),gloss:std({roughness:.32}),metal:std({roughness:.3,metalness:.85}),glass:std({roughness:.04,metalness:.5}),lit:new THREE.MeshBasicMaterial({vertexColors:true}),
+const M={parke:real('parke',1/46,.7,{roughness:.36}),fayans:real('fayans',1/30,1,{roughness:.16}),cam:real('cam',1/16,.7,{roughness:.42}),iwall:std({roughness:.95}),ceil:std({roughness:1}),flat:std(),gloss:std({roughness:.32}),metal:std({roughness:.3,metalness:.85}),glass:std({roughness:.04,metalness:.5}),lit:new THREE.MeshBasicMaterial({vertexColors:true}),
  asphalt:std({map:T.asphalt,bumpMap:T.asphalt,bumpScale:1.6,roughness:.86}),cobble:real('cobble',1/15,1.5,{roughness:.72}),paver:real('paver',1/11,1.4,{roughness:.7}),
  path:real('path',1/13,1.5,{roughness:.95}),grass:real('grass',1/34,1.3,{roughness:1}),roof:real('roof',.62,1.5,{roughness:.8}),wood:real('wood',1/7,1.2,{roughness:.62}),wall:real('wall',1/16,1,{roughness:.9},1/4),bark:real('bark',2,1.6,{roughness:.95},3),
  leaf:std({roughness:1}),card:std({map:T.card,alphaTest:.45,side:THREE.DoubleSide,roughness:.8})};
@@ -61,25 +63,34 @@ function put(key,geo,m,color=0xffffff,uvBox=false){
  _c.set(color);const col=new Float32Array(n*3);for(let i=0;i<n;i++){col[i*3]=_c.r;col[i*3+1]=_c.g;col[i*3+2]=_c.b}g.setAttribute('color',new THREE.BufferAttribute(col,3));
  g.computeBoundingBox();const b=g.boundingBox,id=key+'|'+Math.floor((b.min.x+b.max.x)/280)+'|'+Math.floor((b.min.z+b.max.z)/280);
  if(!bins.has(id))bins.set(id,[]);bins.get(id).push(g)}
-function flush(){for(const[id,l]of bins){const m=new THREE.Mesh(mergeGeometries(l),M[id.split('|')[0]]);m.castShadow=!/^(asphalt|cobble|paver|path|grass)/.test(id);m.receiveShadow=!/^(leaf|card)/.test(id);m.matrixAutoUpdate=false;scene.add(m)}bins.clear()}
+function flush(){for(const[id,l]of bins){const m=new THREE.Mesh(mergeGeometries(l),M[id.split('|')[0]]);m.castShadow=!/^(asphalt|cobble|paver|path|grass|parke|fayans|iwall|ceil)/.test(id);m.receiveShadow=!/^(leaf|card)/.test(id);m.matrixAutoUpdate=false;WORLD.add(m)}bins.clear()}
 const mat=(x,y,z,ry=0,rx=0,rz=0,sx=1,sy=sx,sz=sx)=>new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),V(sx,sy,sz));
 const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d),rbox=(w,h,d,r=.1,s=2)=>new RoundedBoxGeometry(w,h,d,s,r),cyl=(a,b,h,n=16)=>new THREE.CylinderGeometry(a,b,h,n),sph=(r,n=14)=>new THREE.SphereGeometry(r,n,Math.ceil(n*.7));
 
 /* ---------- pist çizgisi ---------- */
-const H=(x,z)=>7*smooth(-38,-120,z)+1.7*Math.sin(x*.05+.6)*smooth(-126,-158,z);
+let TRACK=null;const H=(x,z)=>TRACK.h(x,z);
 /* pist noktaları: [x, z, yarı genişlik]. Dar yerler tuzak jokerlerin, geniş yerler hız ve drift'in yeri */
-const CP=[[-78,0,14],[0,0,14],[62,0,12.5],[112,0,7],[142,-3,11],[172,-24,14.5],[180,-60,10.5],[168,-88,6],[178,-116,11],[164,-142,12],
+const SOKAK=[[-78,0,14],[0,0,14],[62,0,12.5],[112,0,7],[142,-3,11],[172,-24,14.5],[180,-60,10.5],[168,-88,6],[178,-116,11],[164,-142,12],
  [132,-150,4.6],[104,-134,8],[79,-144,11],[66,-172,13],[36,-188,9],[6,-177,5],[-6,-148,8.5],[-34,-134,14.5],[-62,-146,12],[-72,-174,5],[-102,-190,9.5],[-136,-178,13.5],[-156,-150,9],
  [-168,-112,4.8],[-160,-78,8.5],[-172,-46,11],[-158,-20,13.5],[-125,-2,12.5]];
-const curve=new THREE.CatmullRomCurve3(CP.map(p=>V(p[0],0,p[1])),true,'centripetal');
-const N=1400,TR=[],SP=[];curve.arcLengthDivisions=6000;curve.updateArcLengths();const LEN=curve.getLength(),DS=LEN/N;
-{const n=CP.length;let pt=0;SP.push(0);for(let i=0;i<N;i++){const u=i/N,t=curve.getUtoTmapping(u,null)*n,j=Math.floor(t)%n,f=t-Math.floor(t),p=curve.getPointAt(u),d=curve.getTangentAt(u),x=p.x,z=p.z;while(SP.length<n&&t>=SP.length)SP.push(i*DS);
- TR.push({x,z,tx:d.x,tz:d.z,ang:Math.atan2(d.z,d.x),hw:lerp(CP[j][2],CP[(j+1)%n][2],f*f*(3-2*f)),type:z<-128?'path':z<-13?(x>0?'cobble':'paver'):'asphalt'})}
+const N=1400,TR=[],SP=[];let LEN=1,DS=1;
+function loadPath(CP,type){const curve=new THREE.CatmullRomCurve3(CP.map(p=>V(p[0],0,p[1])),true,'centripetal');curve.arcLengthDivisions=6000;curve.updateArcLengths();LEN=curve.getLength();DS=LEN/N;TR.length=SP.length=0;
+ const n=CP.length;SP.push(0);for(let i=0;i<N;i++){const u=i/N,t=curve.getUtoTmapping(u,null)*n,j=Math.floor(t)%n,f=t-Math.floor(t),p=curve.getPointAt(u),d=curve.getTangentAt(u),x=p.x,z=p.z;while(SP.length<n&&t>=SP.length)SP.push(i*DS);
+ TR.push({x,z,tx:d.x,tz:d.z,ang:Math.atan2(d.z,d.x),hw:lerp(CP[j][2],CP[(j+1)%n][2],f*f*(3-2*f)),type:type(x,z)})}
  for(let i=0;i<N;i++){const a=TR[(i+6)%N].ang,b=TR[(i-6+N)%N].ang;TR[i].k=wrapA(a-b)/(12*DS)}}
 const at=i=>TR[((i%N)+N)%N];
 function P(s,lat=0){const f=((s/DS)%N+N)%N,i=f|0,u=f-i,a=TR[i],b=at(i+1);const x=lerp(a.x,b.x,u),z=lerp(a.z,b.z,u),ang=a.ang+wrapA(b.ang-a.ang)*u;const X=x-Math.sin(ang)*lat,Z=z+Math.cos(ang)*lat;return{x:X,z:Z,y:H(X,Z),ang,hw:lerp(a.hw,b.hw,u)}}
 function locate(x,z,hint=-1){let best=1e9,bi=0;if(hint<0){for(let i=0;i<N;i+=4){const d=(TR[i].x-x)**2+(TR[i].z-z)**2;if(d<best){best=d;bi=i}}hint=bi}best=1e9;for(let j=-14;j<=14;j++){const q=at(hint+j),d=(q.x-x)**2+(q.z-z)**2;if(d<best){best=d;bi=((hint+j)%N+N)%N}}
  const q=TR[bi],dx=x-q.x,dz=z-q.z,al=dx*q.tx+dz*q.tz;return{i:bi,s:((bi*DS+al)%LEN+LEN)%LEN,lat:-dx*q.tz+dz*q.tx,q}}
 /* rampa: s0→s1 arasında yükselir, sonunda boşluk */
-const RAMPS=[],CIR=[],ROOFS=[],DYN=[],WET=[];
+const RAMPS=[],CIR=[],ROOFS=[],DYN=[],WET=[],RUGS=[],MOVE=[];
 function groundY(x,z,s,lat){let y=H(x,z);for(const r of RAMPS){const d=((s-r.s)%LEN+LEN)%LEN;if(d<=r.len&&Math.abs(lat-r.lat)<=r.w)y+=r.h*d/r.len}return y}
+
+/* zemin kuralları: g tutuş çarpanı, d yavaşlatma, c drift dolma çarpanı. sG tutuş, sB denge, sH hız (1-10)
+   sokak/bahçe tutuşu ve dengeyi, evin içi hızı ve drift'i ödüllendirir */
+const SURF={asphalt:()=>({g:1,d:0,c:1}),cobble:()=>({g:1,d:0,c:1}),paver:()=>({g:1,d:0,c:1}),
+ path:(sH,sG)=>({g:.81+sG*.019,d:Math.max(0,.013*(8-sG)),c:1,dust:[.68,.56,.4]}),
+ parke:(sH,sG)=>({g:9.6/(5+sG*1.05)*(.94+sG*.008),d:Math.max(0,sG-5)*.012,c:1.15,v:1+(Math.min(sH,9)-6)*.024}),
+ fayans:(sH,sG)=>({g:7.4/(5+sG*1.05),d:0,c:1.2+(10-sG)*.12,v:1+(5-sG)*.014}),
+ rug:(sH,sG,sB)=>({g:1.1,d:.13-sB*.011,c:.8,dust:[.8,.74,.7]})};
+const surfAt=(x,z,i)=>{for(const r of RUGS)if(r.r?(x-r.x)**2+(z-r.z)**2<r.r*r.r:Math.abs(x-r.x)<r.w/2&&Math.abs(z-r.z)<r.d/2)return'rug';return at(i).type};

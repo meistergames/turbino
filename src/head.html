@@ -53,12 +53,13 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 .ic{display:grid;place-items:center;padding:0}#steer{width:190px;height:158px;bottom:12px;left:8px;background:none!important;border:0}#knob{position:absolute;inset:0;margin:auto;width:156px;height:156px;background:none!important;box-shadow:none;border-radius:50%;filter:drop-shadow(0 5px 8px #0008);opacity:.94;pointer-events:none;will-change:transform}
 .rb img{width:82%;height:82%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 4px #0007)}#item{width:96px;height:96px}#item.on{background:#0c0f13b0;border:3px solid var(--sun)}#item.on img{width:88%;height:88%}.rb.down{background:#ffffff4d}
 #drift::before{content:"";position:absolute;inset:-7px;border-radius:50%;--c:#40b3ff;background:conic-gradient(var(--c) var(--p,0%),#0000 0);-webkit-mask:radial-gradient(closest-side,#0000 86%,#000 88%);mask:radial-gradient(closest-side,#0000 86%,#000 88%)}#drift[data-l="1"]::before{--c:#ff8014}#drift[data-l="2"]::before,#drift[data-l="3"]::before{--c:#d94dff}#drift[data-l="1"]{border-color:#40b3ff}#drift[data-l="2"]{border-color:#ff8014}#drift[data-l="3"]{border-color:#d94dff;box-shadow:0 0 22px #d94dff}
+#trk{position:absolute;right:16px;top:14px;flex:none;background:#11151bd9;border:1px solid #ffffff24}#trk button{white-space:nowrap;padding:0 16px;font-size:17px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head><body>
 <canvas id="c"></canvas>
 <div id="load"><b>Turbino</b><span id="lt">Mahalle kuruluyor…</span></div>
-<div id="menu" hidden><h1>Turbino</h1><div class="card">
+<div id="menu" hidden><h1>Turbino</h1><div class="seg" id="trk"><button>Sokak</button><button>Evin içi</button></div><div class="card">
 <div class="pick"><button class="arrow" id="prev" aria-label="Önceki araba">◀</button><div><strong id="cn"></strong><span id="cd"></span></div><button class="arrow" id="next" aria-label="Sonraki araba">▶</button></div>
 <div class="stats"><div>Hız<div class="bar"><i id="b0"></i></div></div><div>Yol tutuşu<div class="bar"><i id="b1"></i></div></div><div>Denge<div class="bar"><i id="b2"></i></div></div></div>
 <div class="row"><div class="seg" id="diff"><button>Kolay</button><button>Normal</button><button>Zor</button></div><button class="go" id="go">Yarış</button></div></div></div>

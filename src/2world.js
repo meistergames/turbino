@@ -4,7 +4,7 @@ function strip(key,i0,i1,A,B,color=0xffffff,step=1){const p=[],u=[];let pa,pb,fi
 const runs=(fn)=>{const r=[];let s=0;for(let i=1;i<=N;i++)if(i===N||fn(TR[i])!==fn(TR[s])){r.push([s,i,fn(TR[s])]);s=i}return r};
 function chunks(a,b,f){for(let i=a;i<b;i+=60)f(i,Math.min(b,i+60))}
 const KH=.8;
-function buildWorld(){
+function buildStreet(){
  {const S=1100,n=183,g=new THREE.PlaneGeometry(S,S,n,n);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),l=locate(x,z),d=Math.hypot(x-l.q.x,z-l.q.z);p.setY(i,H(x,z)+(d<l.q.hw+7?-.5:.72)+smooth(330,520,Math.hypot(x,z+60))*(16+14*Math.sin(x*.013)*Math.cos(z*.011)))}g.computeVertexNormals();put('grass',g,null,0xffffff,true)}
  for(const[a,b,t]of runs(q=>q.type))chunks(a,b,(i,j)=>strip(t,i,j,q=>[-q.hw,.02],q=>[q.hw,.02]));
  for(const sd of[-1,1]){
@@ -29,18 +29,18 @@ function buildWorld(){
  /* start takı: iki dev kurşun kalem ve cetvel */
  {const p=P(0);for(const[e,c]of[[-1,0xe2352b],[1,0x1f7ac2]]){const z=p.z+e*15.4;put('gloss',cyl(1,1,15,6),mat(p.x,KH+8.5,z),c);put('metal',cyl(1.05,1.05,1.1,18),mat(p.x,KH+16.4,z),0xd9b56a);put('flat',sph(1,14),mat(p.x,KH+17.1,z),0xf08d8d);put('wood',cyl(1,.1,2.4,6),mat(p.x,KH-.2,z),0xe9c79a)}
   const c=tex2(1024,128,g=>{g.fillStyle='#d9b24a';g.fillRect(0,0,1024,128);g.fillStyle='#2a1a14';for(let i=0;i<=60;i++)g.fillRect(8+i*16.8,0,3,i%10?i%5?16:26:36);g.font='italic 800 86px "Saira Condensed",sans-serif';g.textAlign='center';g.fillText('TURBINO',512,108)});
-  const m=new THREE.Mesh(box(.35,4,33),[0,1,2,3,4,5].map(i=>i<2?new THREE.MeshStandardMaterial({map:c,roughness:.5}):new THREE.MeshStandardMaterial({color:0xd9b24a})));m.position.set(p.x,14.5,p.z);m.castShadow=true;scene.add(m)}
+  const m=new THREE.Mesh(box(.35,4,33),[0,1,2,3,4,5].map(i=>i<2?new THREE.MeshStandardMaterial({map:c,roughness:.5}):new THREE.MeshStandardMaterial({color:0xd9b24a})));m.position.set(p.x,14.5,p.z);m.castShadow=true;WORLD.add(m)}
  /* rampalar */
  ramp(SP[8]-4,-5.6,12,4.4,2.3);ramp(SP[12]-3,5.6,11,3.6,2);ramp(SP[21]-8,-7.2,13,4.6,2.7);ramp(SP[24]-4,0,10,4.6,1.7);
  wet(SP[7]+3,2,3.4);wet(SP[15]+14,-2.6,3.4);wet(SP[20]-2,3.4,4.4);wet(SP[25]+4,-4.5,4.6);
  props();houses();plants();flush()}
 function tex2(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
-function decal(x,z,w,d,ry,f){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({map:tex2(512,512,f),transparent:true,roughness:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));m.rotation.set(-Math.PI/2,0,ry);m.position.set(x,H(x,z)+.05,z);m.receiveShadow=true;scene.add(m)}
+function decal(x,z,w,d,ry,f){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({map:tex2(512,512,f),transparent:true,roughness:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));m.rotation.set(-Math.PI/2,0,ry);m.position.set(x,H(x,z)+.05,z);m.receiveShadow=true;WORLD.add(m)}
 function ramp(s,lat,len,w,h){RAMPS.push({s,lat,len,w,h});const a=P(s,lat),b=P(s+len,lat),dx=b.x-a.x,dz=b.z-a.z,ang=Math.atan2(dz,dx),L=Math.hypot(dx,dz),ya=a.y,yb=b.y+h,t=Math.atan2(yb-ya,L);
  for(let i=0;i<5;i++){const o=(i-2)*w*2/5;put('wood',rbox(Math.hypot(L,yb-ya),.22,w*2/5-.08,.05,1),new THREE.Matrix4().makeTranslation((a.x+b.x)/2-Math.sin(ang)*o,(ya+yb)/2-.08,(a.z+b.z)/2+Math.cos(ang)*o).multiply(new THREE.Matrix4().makeRotationY(-ang)).multiply(new THREE.Matrix4().makeRotationZ(t)),[0xd9a765,0xc8924f,0xe0b377,0xcd9a58,0xd6a260][i])}
  for(let k=0;k<Math.round(h/.8);k++)put('flat',rbox(1.4,.72,w*1.7,.08,1),mat(b.x-Math.cos(ang)*1,b.y+.4+k*.78,b.z-Math.sin(ang)*1,-ang+rr(-.05,.05)),pick([0xa8553c,0xb8644a]))}
 /* su birikintisi: yol tutuşu düşük arabayı kaydırır */
-function wet(s,l,r){const p=P(s,l),sh=new THREE.Shape();for(let i=0;i<=36;i++){const a=i/36*6.283,q=r*(1+.13*Math.sin(a*3+s)+.08*Math.sin(a*5+l));i?sh.lineTo(Math.cos(a)*q,Math.sin(a)*q):sh.moveTo(Math.cos(a)*q,Math.sin(a)*q)}const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);{const v=g.attributes.position;for(let i=0;i<v.count;i++)v.setY(i,H(p.x+v.getX(i),p.z+v.getZ(i))-p.y)}const m=new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({color:0x2b3438,roughness:.03,metalness:.1,transparent:true,opacity:.62,envMapIntensity:2.2,polygonOffset:true,polygonOffsetFactor:-3}));m.position.set(p.x,p.y+.06,p.z);m.receiveShadow=true;scene.add(m);WET.push({x:p.x,z:p.z,r:r*.95})}
+function wet(s,l,r){const p=P(s,l),sh=new THREE.Shape();for(let i=0;i<=36;i++){const a=i/36*6.283,q=r*(1+.13*Math.sin(a*3+s)+.08*Math.sin(a*5+l));i?sh.lineTo(Math.cos(a)*q,Math.sin(a)*q):sh.moveTo(Math.cos(a)*q,Math.sin(a)*q)}const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);{const v=g.attributes.position;for(let i=0;i<v.count;i++)v.setY(i,H(p.x+v.getX(i),p.z+v.getZ(i))-p.y)}const m=new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({color:0x2b3438,roughness:.03,metalness:.1,transparent:true,opacity:.62,envMapIntensity:2.2,polygonOffset:true,polygonOffsetFactor:-3}));m.position.set(p.x,p.y+.06,p.z);m.receiveShadow=true;WORLD.add(m);WET.push({x:p.x,z:p.z,r:r*.95})}
 const solid=(x,z,r,top=99)=>CIR.push({x,z,r,top});
 
 /* ---------- eşyalar ---------- */
@@ -52,8 +52,8 @@ function bigCar(s,lat,color,flip,kind){const p=P(s,lat),c=11.5,g=carGeo(CARS[kin
  for(const[wx,wz]of g.wheels){const w=V(wx,0,wz).applyMatrix4(m),r=2.9;put('flat',rlathe(r),mat(w.x,p.y+r,w.z,-p.ang,Math.PI/2),0x2a2a2d);put('metal',cyl(r*.63,r*.55,1.9,30),mat(w.x,p.y+r,w.z,-p.ang,Math.PI/2),0xb9bcc0);solid(w.x,w.z,2.3)}
  ROOFS.push({s,lat,l:12.5,w:6.2,y:1.75})}
 function ball(x,z,r,style){const c=tex2(256,128,g=>{if(style){g.fillStyle='#f7f5ee';g.fillRect(0,0,256,128);g.fillStyle='#1d1d20';for(let r=0;r<4;r++)for(let i=0;i<6;i++){g.beginPath();g.arc(i*43+(r%2)*21,18+r*31,9,0,7);g.fill()}}else['#e2352b','#fff8ea','#ffc928','#fff8ea','#1f8ac2','#fff8ea'].forEach((k,i)=>{g.fillStyle=k;g.fillRect(i*42.7,0,43,128)})});
- const m=new THREE.Mesh(sph(r,24),new THREE.MeshStandardMaterial({map:c,roughness:.35}));m.castShadow=true;scene.add(m);DYN.push({m,x,z,r,vx:0,vz:0,y:H(x,z)+r,vy:0,i:locate(x,z).i,mass:style?.35:.2,x0:x,z0:z,roll:true})}
-function cone(s,lat){const p=P(s,lat),g=new THREE.Group(),o=new THREE.MeshStandardMaterial({color:0xf0641e,roughness:.45}),w=new THREE.MeshStandardMaterial({color:0xfaf6ee,roughness:.5});const add=(ge,m,y)=>{const q=new THREE.Mesh(ge,m);q.position.y=y;q.castShadow=true;g.add(q)};add(cyl(.12,.62,2.1,16),o,1.1);add(cyl(.33,.45,.5,16),w,1.15);add(rbox(1.5,.16,1.5,.06),o,.08);scene.add(g);DYN.push({m:g,x:p.x,z:p.z,r:.65,vx:0,vz:0,y:p.y,vy:0,i:locate(p.x,p.z).i,mass:.18,x0:p.x,z0:p.z,tilt:0})}
+ const m=new THREE.Mesh(sph(r,24),new THREE.MeshStandardMaterial({map:c,roughness:.35}));m.castShadow=true;WORLD.add(m);DYN.push({m,x,z,r,vx:0,vz:0,y:H(x,z)+r,vy:0,i:locate(x,z).i,mass:style?.35:.2,x0:x,z0:z,roll:true})}
+function cone(s,lat){const p=P(s,lat),g=new THREE.Group(),o=new THREE.MeshStandardMaterial({color:0xf0641e,roughness:.45}),w=new THREE.MeshStandardMaterial({color:0xfaf6ee,roughness:.5});const add=(ge,m,y)=>{const q=new THREE.Mesh(ge,m);q.position.y=y;q.castShadow=true;g.add(q)};add(cyl(.12,.62,2.1,16),o,1.1);add(cyl(.33,.45,.5,16),w,1.15);add(rbox(1.5,.16,1.5,.06),o,.08);WORLD.add(g);DYN.push({m:g,x:p.x,z:p.z,r:.65,vx:0,vz:0,y:p.y,vy:0,i:locate(p.x,p.z).i,mass:.18,x0:p.x,z0:p.z,tilt:0})}
 function props(){
  const E=(s,d)=>Math.sign(d)*(P(s).hw+Math.abs(d)),side=(s,l,f)=>{const p=P(s,l);f(p.x,p.z,-p.ang)};
  bigCar(96,7.4,0x2f6f9f,0,0);bigCar(SP[6]+4,-4.7,0xd9d4c6,1,6);{const s=SP[27]-9;bigCar(s,-Math.sign(at(Math.round(s/DS)).k)*6.2,0xb23a2e,0,2)};
@@ -114,8 +114,11 @@ function plants(){
  const gm=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,roughness:.75});gm.onBeforeCompile=s=>{s.uniforms.uT=windU;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\ntransformed.z+=sin(uT*1.7+instanceMatrix[3].x*.35+instanceMatrix[3].z*.2)*.13*position.y*position.y;\n#endif')};
  const cells={},addB=(x,z,h)=>{const k=Math.floor(x/90)+','+Math.floor(z/90);(cells[k]??=[]).push([x,z,h])};
  for(let i=0;i<N;i+=1){const q=TR[i];for(const e of[-1,1]){const g=q.type==='path'?9:q.type==='paver'?3:0;for(let k=0;k<g;k++){const l=e*(q.hw+1+Math.pow(rnd(),1.5)*11),p=P((i+rnd())*DS,l);addB(p.x,p.z,rr(1.3,3.2))}if(!g&&i%2===0){const p=P(i*DS,e*(q.hw+rr(11.6,15)));if(far(p.x,p.z)>11)addB(p.x,p.z,rr(1,2.4))}}}
- for(const l of Object.values(cells)){const im=new THREE.InstancedMesh(blade,gm,l.length);l.forEach(([x,z,h],i)=>{im.setMatrixAt(i,mat(x,H(x,z)+KH-.1,z,rnd()*6.28,rr(-.15,.2),0,rr(.9,1.6),h,h*.8));im.setColorAt(i,_c.set(pick([0x5f9433,0x74a83e,0x4f842c,0x8abb4c])).multiplyScalar(rr(.8,1.15)))});im.receiveShadow=true;im.computeBoundingSphere();scene.add(im)}
+ for(const l of Object.values(cells)){const im=new THREE.InstancedMesh(blade,gm,l.length);l.forEach(([x,z,h],i)=>{im.setMatrixAt(i,mat(x,H(x,z)+KH-.1,z,rnd()*6.28,rr(-.15,.2),0,rr(.9,1.6),h,h*.8));im.setColorAt(i,_c.set(pick([0x5f9433,0x74a83e,0x4f842c,0x8abb4c])).multiplyScalar(rr(.8,1.15)))});im.receiveShadow=true;im.computeBoundingSphere();WORLD.add(im)}
  const petal=new THREE.SphereGeometry(.34,8,6),flower=(x,z,c,h)=>{const y=H(x,z)+KH;put('flat',cyl(.06,.09,h,6),mat(x,y+h/2,z),0x4f842c);const t=mat(x,y+h,z,rnd()*6,rr(-.4,.4));for(let i=0;i<8;i++){const a=i*.785;put('flat',petal,t.clone().multiply(mat(Math.cos(a)*.52,0,Math.sin(a)*.52,-a,0,0,1.25,.3,.7)),c)}put('flat',sph(.3,8),t.clone().multiply(mat(0,.08,0)),0xf6b81f)};
  for(let i=0;i<46;i++){const s=rr(SP[10],SP[22]),e=rnd()<.5?-1:1,q=P(s),p=P(s,e*(q.hw+rr(1.6,8)));flower(p.x,p.z,pick([0xffffff,0xffffff,0xf4ead0,0xd8c24a]),rr(1.8,4.2))}
  /* yere düşmüş yapraklar */
  const lf=new THREE.CircleGeometry(.5,7);lf.scale(1,.6,1);lf.rotateX(-Math.PI/2);for(let i=0;i<150;i++){const p=P(rnd()*LEN,(rnd()<.5?-1:1)*rr(4,TR[0].hw*.72));const l=locate(p.x,p.z);if(Math.abs(l.lat)>l.q.hw-.3)continue;put('flat',lf,mat(p.x,p.y+.08,p.z,rnd()*6,rr(-.1,.1),0,rr(.7,1.4)),pick([0xc9752a,0xd99a2f,0xa8502a,0x8f9a35]))}}
+
+const TRACKS=[{ad:'Sokak',cp:SOKAK,type:(x,z)=>z<-128?'path':z<-13?(x>0?'cobble':'paver'):'asphalt',h:(x,z)=>7*smooth(-38,-120,z)+1.7*Math.sin(x*.05+.6)*smooth(-126,-158,z),build:buildStreet,boxes:()=>[SP[2]-6,SP[5]+16,SP[9]-2,SP[14]-4,SP[18]-2,SP[22]-6,SP[27]-8],
+ env:'dis',ei:.62,sun:3.9,sunC:0xffdcae,hemi:.7,fog:[150,700],exp:1.08}];
