@@ -58,7 +58,7 @@ document.addEventListener('touchmove',e=>{if(!e.target.closest('.card'))e.preven
 document.addEventListener('touchend',e=>{const t=e.timeStamp,b=e.target.closest('button');if(t-lt<400){e.preventDefault();if(b&&!b.classList.contains('pad'))b.click()}lt=t},{passive:false})}
 document.addEventListener('visibilitychange',()=>{if(S.ctx)document.hidden?S.ctx.suspend():S.ctx.resume()});
 function tick(dt){time+=dt;windU.value=time;
- if(state==='menu'){if(show){const w=innerWidth,h=innerHeight;if(h<=430&&w>h)camera.setViewOffset(w,h,w*.23,0,w,h);const a=.62+(time-showT)*.3,p=camera.aspect<1;camera.position.set(-8+Math.cos(a)*4.4,1.55,1+Math.sin(a)*4.4);camera.lookAt(-8,p?-.15:.1,1);fov(p?50:42);show.root.rotation.y=0}}
+ if(state==='menu'){for(const f of MOVE)f(time);if(show){const w=innerWidth,h=innerHeight;if(h<=430&&w>h)camera.setViewOffset(w,h,w*.23,0,w,h);const a=.62+(time-showT)*.3,p=camera.aspect<1;camera.position.set(-8+Math.cos(a)*4.4,1.55,1+Math.sin(a)*4.4);camera.lookAt(-8,p?-.15:.1,1);fov(p?50:42);show.root.rotation.y=0}}
  else if(player){if(state==='count'){const o=Math.ceil(cdT);cdT=net.on?(net.t0?net.t0-time:99):cdT-dt;const n=Math.ceil(cdT);if(net.t0&&n<5&&noteT>3)noteT=.01;if(n!==o&&n>=0&&n<4)sfx.beep(n===0);$('msg').textContent=n>3?'':n>0?n:'';if(cdT<=0){state='race';$('msg').textContent='Bas!';setTimeout(()=>{if(state==='race')$('msg').textContent=''},800)}}
   else raceT=net.on?time-net.t0:raceT+dt;
   const n=Math.max(1,Math.ceil(dt*90)),h=dt/n;for(let i=0;i<n;i++){for(const c of cars)step(c,h);collide();dyn(h)}items(dt);if(net.on)netTick(dt);for(const c of cars)pose(c,dt);chase(dt);if(state==='end'&&!$('end').hidden)endTable();if(state!=='end'||!$('hud').hidden)hud();if(noteT>0&&(noteT-=dt)<=0)$('note').textContent='';
