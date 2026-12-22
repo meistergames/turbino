@@ -1,6 +1,6 @@
 /* ---------- 8 araba ---------- */
 const CARS=[
- {n:'Meister',d:'Her işe uygun, dengeli',st:[6,6,6],c:0xe2352b,a:0xfff6e6,k:'hatch',of:.35},
+ {n:'Meister',d:'Ustadır, her zemine uyum sağlar',st:[6,6,6],c:0xe2352b,a:0xfff6e6,k:'hatch',of:.35,ust:1},
  {n:'Şimşek',d:'Düzlükte uçar, virajda ister',st:[9,5,4],c:0xffc21f,a:0x222226,k:'sport'},
  {n:'Toprak',d:'Viraj canavarı ralli arabası',st:[6,8,6],c:0x1f6fb8,a:0xf4f1ea,k:'rally',of:.7},
  {n:'Dozer',d:'Ağır, kolay kolay devrilmez',st:[5,6,9],c:0x3f8f4a,a:0xffc21f,k:'monster',of:1},

@@ -7,7 +7,7 @@ function audioInit(){if(S.ctx){S.ctx.resume();return}const A=window.AudioContext
 function tone(f0,f1,t,type='sine',v=.3,dl=0){const c=S.ctx;if(!c)return;const o=c.createOscillator(),g=c.createGain(),n=c.currentTime+dl;o.type=type;o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(f1,n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g);g.connect(S.m);o.start(n);o.stop(n+t)}
 function noise(t,fr,v){const c=S.ctx;if(!c)return;const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),n=c.currentTime;s.buffer=S.nb;f.type='lowpass';f.frequency.setValueAtTime(fr,n);f.frequency.exponentialRampToValueAtTime(80,n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);s.connect(f);f.connect(g);g.connect(S.m);s.start();s.stop(n+t)}
 const near=c=>{const p=player;return p?clamp(1-Math.hypot(c.x-p.x,c.z-p.z)/70,0,1):0};
-const sfx={pick:()=>{tone(520,780,.1,'triangle',.3);tone(780,1170,.16,'triangle',.3,.09)},boom:v=>{noise(.8,2400,.9*v+.01);tone(120,35,.6,'sine',.7*v+.01)},hit:v=>{noise(.14,900,.5*v+.01)},boost:v=>{noise(.7,5000,.35*v+.01);tone(180,700,.5,'sawtooth',.12*v+.01)},wave:v=>{tone(900,120,.6,'square',.2*v+.01);tone(1300,160,.6,'sine',.3*v+.01,.06)},oil:v=>tone(300,90,.3,'sine',.4*v+.01),beep:h=>tone(h?880:440,h?880:440,h?.5:.18,'square',.18)};
+const sfx={pick:()=>{tone(520,780,.1,'triangle',.3);tone(780,1170,.16,'triangle',.3,.09)},boom:v=>{noise(.8,2400,.9*v+.01);tone(120,35,.6,'sine',.7*v+.01)},hit:v=>{noise(.14,900,.5*v+.01)},boost:v=>{noise(.7,5000,.35*v+.01);tone(180,700,.5,'sawtooth',.12*v+.01)},wave:v=>{tone(900,120,.6,'square',.2*v+.01);tone(1300,160,.6,'sine',.3*v+.01,.06)},oil:v=>tone(300,90,.3,'sine',.4*v+.01),bell:v=>{for(let i=0;i<9;i++){tone(1568,1500,.12,'square',.09*v+.001,i*.085);tone(2093,2000,.1,'triangle',.12*v+.001,i*.085+.04)}},beep:h=>tone(h?880:440,h?880:440,h?.5:.18,'square',.18)};
 
 /* ---------- parçacıklar ---------- */
 const PN=420,pp=[];let pi=0;const pg=new THREE.BufferGeometry(),pa=new Float32Array(PN*3),pc=new Float32Array(PN*4),ps=new Float32Array(PN);pg.setAttribute('position',new THREE.BufferAttribute(pa,3));pg.setAttribute('col',new THREE.BufferAttribute(pc,4));pg.setAttribute('size',new THREE.BufferAttribute(ps,1));
@@ -63,7 +63,7 @@ let cars=[],player=null,time=0,raceT=0,state='load',shake=0,laps=3;const inp={l:
 const LVL=[{v:.8,a:.72,rub:.1,use:2.4},{v:.915,a:.89,rub:.08,use:1.3},{v:1,a:1.05,rub:.06,use:1}];let level=1;
 function newCar(def,slot){const g=makeCar(def),s=-7-slot*4.6,p=P(s,(slot%2?1:-1)*4.2);return{def,g,x:p.x,y:p.y,z:p.z,h:p.ang,vx:0,vz:0,vy:0,air:false,i:locate(p.x,p.z).i,s:(s%LEN+LEN)%LEN,lat:0,prog:s,item:null,spin:0,flip:0,ft:1,boost:0,inv:0,sd:1,st:0,pit:0,rol:0,roll:0,stuck:0,fin:0,hold:0,tl:R(3),lt:0,lapT:0,best:0,lap:0,sk:.93+Math.random()*.07,drift:0,thr:0}}
 const DT=[.55,1.25,2.2],DCOL=[0,[.25,.7,1],[1,.5,.08],[.85,.3,1]],driftLv=c=>DT.filter(t=>(c.dch||0)>=t).length;
-function step(c,dt){const[sH,sG,sB]=c.def.st,sv=SURF[c.sf||'asphalt'](sH,sG,sB,c.def.of).v||1,go=state==='race'||state==='end';let thr=0,brk=0,ste=0,dr=0;
+function step(c,dt){const[sH,sG,sB]=c.def.st,sv=SURF[c.sf||'asphalt'](sH,sG,sB,c.def.of).v*(c.def.ust?1.045:1)||(c.def.ust?1.045:1),go=state==='race'||state==='end';let thr=0,brk=0,ste=0,dr=0;
  if(go){if(c===player&&!c.fin&&!auto){ste=clamp(inp.r-inp.l+inp.ax,-1,1);thr=inp.brake?0:1;brk=inp.brake;dr=inp.drift}else[thr,ste,dr]=ai(c,dt)}
  c.inv=Math.max(0,c.inv-dt);c.boost=Math.max(0,c.boost-dt);const dis=c.spin>0||c.flip>0;if(c.spin>0)c.spin-=dt;if(dis){thr=0;ste=0;dr=0}
  let fx=Math.cos(c.h),fz=Math.sin(c.h),vf=c.vx*fx+c.vz*fz,vl=-c.vx*fz+c.vz*fx;
@@ -72,7 +72,7 @@ function step(c,dt){const[sH,sG,sB]=c.def.st,sv=SURF[c.sf||'asphalt'](sH,sG,sB,c
  if(!c.air){if(thr)vf+=acc*Math.max(-.7,1-vf/vmax)*dt;else vf-=vf*(dis?1.5:.55)*dt;if(brk)vf=Math.max(-9,vf-42*dt);if(thr===-1)vf-=60*dt;
   /* yüksek hızda sert direksiyon arkayı koparır: tutuş özelliği burada hissedilir */
   /* zemin: toprakta ve suda düşük tutuşlu araba daha çok kayar */
-  const Z=SURF[c.sf=surfAt(c.x,c.z,c.i)](sH,sG,sB,c.def.of);let surf=Z.g;if(WET.some(w=>(w.x-c.x)**2+(w.z-c.z)**2<w.r*w.r)){surf*=.3+sG*.05;vf-=vf*.32*dt;if(Math.abs(vf)>8&&Math.random()<dt*60)puff(c.x-fx*.6+R(.6),c.y+.2,c.z-fz*.6+R(.6),c.vx*.3+R(5),3+Math.random()*4,c.vz*.3+R(5),.45,.3,.8,.8,.88,.92,.7,14)}if(TRACK.slope){const sl=(hs(c.s+1.2)-hs(c.s-1.2))/2.4;if(sl)vf-=26*sl*Math.cos(c.h-at(c.i).ang)*dt}if(Z.d&&vf>0)vf-=vf*Z.d*dt;
+  const Z=SURF[c.sf=surfAt(c.x,c.z,c.i)](sH,sG,sB,c.def.of);if(c.def.ust){Z.g=Math.max(Z.g,1);Z.d*=.35}let surf=Z.g;if(WET.some(w=>(w.x-c.x)**2+(w.z-c.z)**2<w.r*w.r)){surf*=.3+sG*.05;vf-=vf*.32*dt;if(Math.abs(vf)>8&&Math.random()<dt*60)puff(c.x-fx*.6+R(.6),c.y+.2,c.z-fz*.6+R(.6),c.vx*.3+R(5),3+Math.random()*4,c.vz*.3+R(5),.45,.3,.8,.8,.88,.92,.7,14)}if(TRACK.slope){const sl=(hs(c.s+1.2)-hs(c.s-1.2))/2.4;if(sl)vf-=26*sl*Math.cos(c.h-at(c.i).ang)*dt}if(Z.d&&vf>0)vf-=vf*Z.d*dt;
   /* deniz: derinleştikçe yavaşlatır ve kıyıya iter, ağır araba daha iyi dayanır */
   if(SEA.on&&c.y<SEA.l-.12){const dp=clamp((SEA.l-c.y)/1.1,0,1);vf-=vf*(1.75-sB*.135)*dp*dt;surf*=.7;c.vz-=(11-sB)*1.1*dp*dt;if(Math.abs(vf)>5&&Math.random()<dt*90)puff(c.x+R(.9),SEA.l+.2,c.z+R(.9),c.vx*.35+R(6),4+Math.random()*5,c.vz*.35+R(6),.5,.35,1,.88,.95,.97,.8,16)}
   const sp=Math.abs(vf),load=Math.abs(c.st)*sp/41,slip=clamp(load*1.25-(.42+sG*.055+(c.boost>0?.35:0)),0,.75);c.drift=lerp(c.drift,dr&&sp>10?.78:slip*.9,1-Math.exp(-dt*7));
@@ -114,7 +114,7 @@ function ai(c,dt){const L=LVL[level],v=Math.hypot(c.vx,c.vz);c.lt-=dt;if(c.lt<=0
  const look=7+v*.33,q=P(c.s+look),k=at(c.i+Math.round(look*1.3/DS)).k;let tl=clamp(c.want*(q.hw-2)+k*150,-(q.hw-2.2),q.hw-2.2);
  if(SEA.on&&q.z>84)tl=SEA.dg?q.hw-3.5:-1.5-c.want*3;
  const dodge=(x,z,r)=>{const dx=x-c.x,dz=z-c.z,f=dx*Math.cos(c.h)+dz*Math.sin(c.h);if(f<1||f>8+v*.75)return;const l=locate(x,z,c.i+Math.round(f/DS)).lat,e=l-c.lat;if(Math.abs(l-tl)<r+1.3||Math.abs(e)<r+1){const s=l>q.hw-r-2.6?-1:l<-(q.hw-r-2.6)?1:e>0?-1:1;tl=l+s*(r+1.9)}};
- let hint=null;for(const h of HINT){const d=wrapS(h.s-c.s);if(d>-3&&d<34){hint=h.f(time+Math.max(0,d)/Math.max(v,14));tl=hint}}
+ let hint=null;for(const h of HINT){if(h.keep)continue;const d=wrapS(h.s-c.s);if(d>-3&&d<34){hint=h.f(time+Math.max(0,d)/Math.max(v,14));tl=hint}}
  if(hint===null)for(const o of CIR)dodge(o.x,o.z,o.r);if(level){for(const o of oils)dodge(o.x,o.z,2);for(const o of bowls)dodge(o.x,o.z,1.3)}for(const r of RAMPS){const d=wrapS(r.s+r.len/2-c.s);if(d>-r.len&&d<8+v&&Math.abs(c.lat-r.lat)<r.w+1.6){const near=wrapS(r.s-c.s)>9;tl=near&&Math.abs(c.lat-r.lat)>r.w-.8?r.lat+Math.sign(c.lat-r.lat||1)*(r.w+1.8):r.lat}else if(d>-r.len&&d<8+v&&Math.abs(tl-r.lat)<r.w+1.8)tl=r.lat+Math.sign(c.lat-r.lat)*(r.w+2)}
  for(const o of cars)if(o!==c){const d=o.prog-c.prog;if(d>0&&d<6&&Math.abs(o.lat-c.lat)<1.7&&Math.hypot(o.vx,o.vz)<v+1)tl+=o.lat>c.lat?-2.6:2.6}
  tl=clamp(tl,-(q.hw-1.4),q.hw-1.4);const g=P(c.s+look,tl),e=wrapA(Math.atan2(g.z-c.z,g.x-c.x)-c.h);let mk=0;for(let j=4;j<v*.85/DS;j+=5)mk=Math.max(mk,Math.abs(at(c.i+j).k));
