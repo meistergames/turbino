@@ -55,6 +55,7 @@ const M={kaucuk:std({map:T.kaucuk,bumpMap:T.kaucuk,bumpScale:1.5,roughness:.88})
  asphalt:std({map:T.asphalt,bumpMap:T.asphalt,bumpScale:1.6,roughness:.86}),cobble:real('cobble',1/15,1.5,{roughness:.72}),paver:real('paver',1/11,1.4,{roughness:.7}),
  path:real('path',1/13,1.5,{roughness:.95}),grass:real('grass',1/34,1.3,{roughness:1}),roof:real('roof',.62,1.5,{roughness:.8}),wood:real('wood',1/7,1.2,{roughness:.62}),wall:real('wall',1/16,1,{roughness:.9},1/4),bark:real('bark',2,1.6,{roughness:.95},3),
  leaf:std({roughness:1}),card:std({map:T.card,alphaTest:.45,side:THREE.DoubleSide,roughness:.8})};
+M.derin=M.kum;
 
 /* ---------- toplu geometri: yüzlerce parça, az çizim çağrısı ---------- */
 const bins=new Map(),_c=new THREE.Color();
@@ -96,5 +97,6 @@ const SURF={asphalt:()=>({g:1,d:0,c:1}),cobble:()=>({g:1,d:0,c:1}),paver:()=>({g
  fayans:(sH,sG)=>({g:7.4/(5+sG*1.05),d:0,c:1.2+(10-sG)*.12,v:1+(5-sG)*.014}),
  kaucuk:()=>({g:1.04,d:0,c:1}),wood:()=>({g:1,d:0,c:1}),metal:(sH,sG)=>({g:8.5/(5+sG*1.05),d:0,c:1.2,v:1.16}),
  kum:(sH,sG,sB,of=0)=>({g:.62+.34*of,d:.2-.17*of,c:.9,dust:[.86,.76,.56]}),
+ derin:(sH,sG,sB,of=0)=>({g:.62+.3*of,d:Math.max(.01,.21-.08*of-.0125*sB),c:.9,dust:[.86,.76,.56]}),islak:(sH,sG)=>({g:1,d:0,c:1.1,v:1.04}),havlu:()=>({g:1.15,d:0,c:1,v:1.06}),
  rug:(sH,sG,sB)=>({g:1.1,d:.13-sB*.011,c:.8,dust:[.8,.74,.7]})};
-const surfAt=(x,z,i)=>{for(const r of RUGS)if(r.r?(x-r.x)**2+(z-r.z)**2<r.r*r.r:Math.abs(x-r.x)<r.w/2&&Math.abs(z-r.z)<r.d/2)return'rug';return at(i).type};
+const surfAt=(x,z,i)=>{for(const r of RUGS)if(r.r?(x-r.x)**2+(z-r.z)**2<r.r*r.r:Math.abs(x-r.x)<r.w/2&&Math.abs(z-r.z)<r.d/2)return r.k||'rug';return TRACK.surf?TRACK.surf(x,z,i):at(i).type};

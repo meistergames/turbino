@@ -2,7 +2,7 @@
 
 Oyuncak arabalarla dev bir mahallede geçen 3D yarış oyunu. Tarayıcıda çalışır (three.js), telefonda ve bilgisayarda oynanır.
 
-- 3 pist (sokak, evin içi, çocuk parkı), 8 araba, 5 rakip, 3 zorluk
+- 4 pist (sokak, evin içi, çocuk parkı, plaj), 8 araba, 5 rakip, 3 zorluk
 - Jokerler: yağ, bomba, roket, turbo, ses dalgası, bowling topu
 - Telefon: gaz otomatik, solda direksiyon, sağda joker, kaydırma, fren
 - Drift turbosu: virajda kaydır, enerji dolsun, bırakınca turbo (mavi, turuncu, mor)
@@ -18,6 +18,7 @@ Oyuncak arabalarla dev bir mahallede geçen 3D yarış oyunu. Tarayıcıda çal�
 | `src/3cars.js` | 8 araba: özellikler (`CARS`) ve modeller |
 | `src/3ev.js` | Evin içi pisti |
 | `src/3park.js` | Çocuk parkı pisti (salıncak, atlıkarınca, tahterevalli, kaydırak) |
+| `src/3plaj.js` | Plaj pisti (dalga: `seaL`, derin/ıslak kum, yengeçler) |
 | `src/4pist.js` | Pist yükleme (`loadTrack`), yeni pist `TRACKS.push` ile eklenir |
 | `src/4game.js` | Ses, parçacıklar, jokerler, sürüş fiziği (`step`), rakipler (`ai`) |
 | `src/5ui.js` | Görüntü efektleri, kamera, menü, kontroller, oyun döngüsü |

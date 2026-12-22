@@ -32,7 +32,7 @@ function hud(){const r=rankOf(player)+1,l=clamp(Math.floor(player.prog/LEN)+1,1,
  const w=player.prog>5&&Math.cos(player.h-at(player.i).ang)<-.45&&player.spd>3&&!player.spin;if(w){$('note').textContent='Ters yön!';noteT=.2}}
 function clearRace(){for(const c of cars)scene.remove(c.g.root);cars=[];player=null;for(const l of[oils,bombs,waves,bowls])while(l.length)kill(l,0);for(const b of boxes){b.off=0;b.m.visible=true}resetDyn();if(S.eg){S.eg.gain.value=0;S.sg.gain.value=0}}
 function menu(){clearRace();state='menu';$('hud').hidden=true;$('end').hidden=true;$('menu').hidden=false;choose(sel)}
-function choose(i){sel=(i+8)%8;showT=time;save('kgpCar',sel);if(show)scene.remove(show.root);const d=CARS[sel];show=makeCar(d);show.root.position.set(-8,0,1);$('cn').textContent=d.n;$('cd').textContent=d.d;d.st.forEach((v,k)=>$('b'+k).style.width=v*10+'%')}
+function choose(i){sel=(i+8)%8;showT=time;save('kgpCar',sel);if(show)scene.remove(show.root);const d=CARS[sel];show=makeCar(d);show.root.position.set(-8,.04,1);$('cn').textContent=d.n;$('cd').textContent=d.d;d.st.forEach((v,k)=>$('b'+k).style.width=v*10+'%')}
 function levelUI(){$('tn').textContent=TRACKS[trackId].ad;[...$('diff').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===level))}
 function start(){clearRace();camera.clearViewOffset();if(show){scene.remove(show.root);show=null}const o=CARS.map((_,i)=>i).filter(i=>i!==sel).sort(()=>Math.random()-.5).slice(0,5);o.splice(3,0,sel);cars=o.map((d,i)=>newCar(CARS[d],i));player=cars[3];for(const c of cars)c.want=R(.5);
  state='count';cdT=3.6;raceT=0;shake=0;lastHud='';noteT=0;$('note').textContent='';$('menu').hidden=true;$('end').hidden=true;$('hud').hidden=false;hudItem();for(const c of cars)pose(c,.016);camP.y=player.y+2;chase(.016,true);
