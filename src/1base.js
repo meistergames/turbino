@@ -46,12 +46,13 @@ const photo=(n,rx,ry=rx)=>['','_n'].map((s,i)=>{const t=TL.load('tex/'+n+s+'.web
 const T={
  asphalt:tex(1024,1/16,(g,s)=>{g.fillStyle='#77767a';g.fillRect(0,0,s,s);blot(g,s,60,['#6a696e','#858387'],40,150,.12);blot(g,s,9000,['#55545a','#9b989a','#6b6a70','#b0aca8'],1,3.4,.55);grain(g,s,26);
   g.strokeStyle='#4a494d';g.lineWidth=2.4;for(let k=0;k<3;k++){g.beginPath();let x=rr(200,800),y=rr(200,800),a=rnd()*6;g.moveTo(x,y);for(let i=0;i<14;i++){a+=rr(-.7,.7);x+=Math.cos(a)*14;y+=Math.sin(a)*14;g.lineTo(x,y)}g.stroke()}}),
+ izgara:tex(256,1/6,(g,s)=>{g.fillStyle='#8d949b';g.fillRect(0,0,s,s);g.fillStyle='#e4e9ed';const q=s/6;for(let r=0;r<6;r++)for(let c=0;c<6;c++){g.save();g.translate((c+.5)*q,(r+.5)*q);g.rotate((r+c)%2?.785:-.785);g.beginPath();g.ellipse(0,0,q*.4,q*.12,0,0,7);g.fill();g.restore()}grain(g,s,18)}),
  kaucuk:tex(512,1/9,(g,s)=>{g.fillStyle='#c9c9c9';g.fillRect(0,0,s,s);blot(g,s,5200,['#fff','#8f8f8f','#e6e6e6','#a8a8a8'],1.5,4,.75);grain(g,s,22)}),
  kum:tex(512,1/15,(g,s)=>{g.fillStyle='#dcc190';g.fillRect(0,0,s,s);blot(g,s,50,['#cfb27e','#e8d0a2'],20,80,.2);blot(g,s,2200,['#f3e2bd','#b99a68','#c9ac78'],.8,2.2,.7);grain(g,s,30)}),
  card:tex(256,1,(g,s)=>{for(let i=0;i<120;i++){const a=rnd()*6.28,r=Math.sqrt(rnd())*s*.43,v=rr(120,255)|0;g.fillStyle=`rgb(${v},${v},${v*.92|0})`;g.save();g.translate(s/2+Math.cos(a)*r,s/2+Math.sin(a)*r);g.rotate(rnd()*6.3);g.beginPath();g.ellipse(0,0,rr(9,15),rr(5,8),0,0,7);g.fill();g.restore()}})};
 const std=(o)=>new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,...o});
 const real=(n,rx,ns,o={},ry)=>{const[a,b]=photo(n,rx,ry);return std({map:a,normalMap:b,normalScale:new THREE.Vector2(ns,ns),...o})};
-const M={kaucuk:std({map:T.kaucuk,bumpMap:T.kaucuk,bumpScale:1.5,roughness:.88}),kum:(([,n])=>std({map:T.kum,normalMap:n,normalScale:new THREE.Vector2(1.5,1.5),roughness:1}))(photo('path',1/13)),parke:real('parke',1/46,.7,{roughness:.36}),fayans:real('fayans',1/30,1,{roughness:.16}),cam:real('cam',1/16,.7,{roughness:.42}),iwall:std({roughness:.95}),ceil:std({roughness:1}),flat:std(),gloss:std({roughness:.32}),metal:std({roughness:.3,metalness:.85}),glass:std({roughness:.04,metalness:.5}),lit:new THREE.MeshBasicMaterial({vertexColors:true}),
+const M={beton:real('beton',1/40,1.2,{roughness:.5}),izgara:std({map:T.izgara,bumpMap:T.izgara,bumpScale:6,roughness:.38,metalness:.7}),kaucuk:std({map:T.kaucuk,bumpMap:T.kaucuk,bumpScale:1.5,roughness:.88}),kum:(([,n])=>std({map:T.kum,normalMap:n,normalScale:new THREE.Vector2(1.5,1.5),roughness:1}))(photo('path',1/13)),parke:real('parke',1/46,.7,{roughness:.36}),fayans:real('fayans',1/30,1,{roughness:.16}),cam:real('cam',1/16,.7,{roughness:.42}),iwall:std({roughness:.95}),ceil:std({roughness:1}),flat:std(),gloss:std({roughness:.32}),metal:std({roughness:.3,metalness:.85}),glass:std({roughness:.04,metalness:.5}),lit:new THREE.MeshBasicMaterial({vertexColors:true}),
  asphalt:std({map:T.asphalt,bumpMap:T.asphalt,bumpScale:1.6,roughness:.86}),cobble:real('cobble',1/15,1.5,{roughness:.72}),paver:real('paver',1/11,1.4,{roughness:.7}),
  path:real('path',1/13,1.5,{roughness:.95}),grass:real('grass',1/34,1.3,{roughness:1}),roof:real('roof',.62,1.5,{roughness:.8}),wood:real('wood',1/7,1.2,{roughness:.62}),wall:real('wall',1/16,1,{roughness:.9},1/4),bark:real('bark',2,1.6,{roughness:.95},3),
  leaf:std({roughness:1}),card:std({map:T.card,alphaTest:.45,side:THREE.DoubleSide,roughness:.8})};
@@ -66,7 +67,7 @@ function put(key,geo,m,color=0xffffff,uvBox=false){
  _c.set(color);const col=new Float32Array(n*3);for(let i=0;i<n;i++){col[i*3]=_c.r;col[i*3+1]=_c.g;col[i*3+2]=_c.b}g.setAttribute('color',new THREE.BufferAttribute(col,3));
  g.computeBoundingBox();const b=g.boundingBox,id=key+'|'+Math.floor((b.min.x+b.max.x)/280)+'|'+Math.floor((b.min.z+b.max.z)/280);
  if(!bins.has(id))bins.set(id,[]);bins.get(id).push(g)}
-function flush(){for(const[id,l]of bins){const m=new THREE.Mesh(mergeGeometries(l),M[id.split('|')[0]]);m.castShadow=!/^(asphalt|cobble|paver|path|grass|kaucuk|kum|parke|fayans|iwall|ceil)/.test(id);m.receiveShadow=!/^(leaf|card)/.test(id);m.matrixAutoUpdate=false;WORLD.add(m)}bins.clear()}
+function flush(){for(const[id,l]of bins){const m=new THREE.Mesh(mergeGeometries(l),M[id.split('|')[0]]);m.castShadow=!/^(asphalt|cobble|paver|path|grass|kaucuk|kum|beton|izgara|parke|fayans|iwall|ceil)/.test(id);m.receiveShadow=!/^(leaf|card)/.test(id);m.matrixAutoUpdate=false;WORLD.add(m)}bins.clear()}
 const mat=(x,y,z,ry=0,rx=0,rz=0,sx=1,sy=sx,sz=sx)=>new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),V(sx,sy,sz));
 const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d),rbox=(w,h,d,r=.1,s=2)=>new RoundedBoxGeometry(w,h,d,s,r),cyl=(a,b,h,n=16)=>new THREE.CylinderGeometry(a,b,h,n),sph=(r,n=14)=>new THREE.SphereGeometry(r,n,Math.ceil(n*.7));
 
@@ -86,7 +87,7 @@ function P(s,lat=0){const f=((s/DS)%N+N)%N,i=f|0,u=f-i,a=TR[i],b=at(i+1);const x
 function locate(x,z,hint=-1){let best=1e9,bi=0;if(hint<0){for(let i=0;i<N;i+=4){const d=(TR[i].x-x)**2+(TR[i].z-z)**2;if(d<best){best=d;bi=i}}hint=bi}best=1e9;for(let j=-14;j<=14;j++){const q=at(hint+j),d=(q.x-x)**2+(q.z-z)**2;if(d<best){best=d;bi=((hint+j)%N+N)%N}}
  const q=TR[bi],dx=x-q.x,dz=z-q.z,al=dx*q.tx+dz*q.tz;return{i:bi,s:((bi*DS+al)%LEN+LEN)%LEN,lat:-dx*q.tz+dz*q.tx,q}}
 /* rampa: s0→s1 arasında yükselir, sonunda boşluk */
-const RAMPS=[],CIR=[],ROOFS=[],DYN=[],WET=[],RUGS=[],MOVE=[];
+const RAMPS=[],CIR=[],ROOFS=[],DYN=[],WET=[],RUGS=[],MOVE=[],HINT=[];/* HINT: {s, f(t)} hareketli engelde rakibin o an seçeceği şerit */
 function groundY(x,z,s,lat){let y=H(x,z);for(const r of RAMPS){const d=((s-r.s)%LEN+LEN)%LEN;if(d<=r.len&&Math.abs(lat-r.lat)<=r.w)y+=r.h*d/r.len}return y}
 
 /* zemin kuralları: g tutuş çarpanı, d yavaşlatma, c drift dolma çarpanı. sG tutuş, sB denge, sH hız (1-10)
@@ -97,6 +98,7 @@ const SURF={asphalt:()=>({g:1,d:0,c:1}),cobble:()=>({g:1,d:0,c:1}),paver:()=>({g
  fayans:(sH,sG)=>({g:7.4/(5+sG*1.05),d:0,c:1.2+(10-sG)*.12,v:1+(5-sG)*.014}),
  kaucuk:()=>({g:1.04,d:0,c:1}),wood:()=>({g:1,d:0,c:1}),metal:(sH,sG)=>({g:8.5/(5+sG*1.05),d:0,c:1.2,v:1.16}),
  kum:(sH,sG,sB,of=0)=>({g:.62+.34*of,d:.2-.17*of,c:.9,dust:[.86,.76,.56]}),
+ beton:(sH,sG)=>({g:.86+sG*.02,d:0,c:1,v:1+(7-sH)*.013}),izgara:(sH,sG,sB)=>({g:1,d:Math.max(0,.17-.021*sB),c:.9}),
  derin:(sH,sG,sB,of=0)=>({g:.62+.3*of,d:Math.max(.01,.21-.08*of-.0125*sB),c:.9,dust:[.86,.76,.56]}),islak:(sH,sG)=>({g:1,d:0,c:1.1,v:1.04}),havlu:()=>({g:1.15,d:0,c:1,v:1.06}),
  rug:(sH,sG,sB)=>({g:1.1,d:.13-sB*.011,c:.8,dust:[.8,.74,.7]})};
 const surfAt=(x,z,i)=>{for(const r of RUGS)if(r.r?(x-r.x)**2+(z-r.z)**2<r.r*r.r:Math.abs(x-r.x)<r.w/2&&Math.abs(z-r.z)<r.d/2)return r.k||'rug';return TRACK.surf?TRACK.surf(x,z,i):at(i).type};

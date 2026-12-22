@@ -2,7 +2,7 @@
 
 Oyuncak arabalarla dev bir mahallede geçen 3D yarış oyunu. Tarayıcıda çalışır (three.js), telefonda ve bilgisayarda oynanır.
 
-- 4 pist (sokak, evin içi, çocuk parkı, plaj), 8 araba, 5 rakip, 3 zorluk
+- 5 pist (sokak, evin içi, çocuk parkı, plaj, garaj), 8 araba, 5 rakip, 3 zorluk
 - Jokerler: yağ, bomba, roket, turbo, ses dalgası, bowling topu
 - Telefon: gaz otomatik, solda direksiyon, sağda joker, kaydırma, fren
 - Drift turbosu: virajda kaydır, enerji dolsun, bırakınca turbo (mavi, turuncu, mor)
@@ -19,6 +19,7 @@ Oyuncak arabalarla dev bir mahallede geçen 3D yarış oyunu. Tarayıcıda çal�
 | `src/3ev.js` | Evin içi pisti |
 | `src/3park.js` | Çocuk parkı pisti (salıncak, atlıkarınca, tahterevalli, kaydırak) |
 | `src/3plaj.js` | Plaj pisti (dalga: `seaL`, derin/ıslak kum, yengeçler) |
+| `src/3garaj.js` | Garaj pisti (lift, kayan kapı, lastikler). Hareketli engelde rakiplerin zamanlaması `HINT` ile verilir |
 | `src/4pist.js` | Pist yükleme (`loadTrack`), yeni pist `TRACKS.push` ile eklenir |
 | `src/4game.js` | Ses, parçacıklar, jokerler, sürüş fiziği (`step`), rakipler (`ai`) |
 | `src/5ui.js` | Görüntü efektleri, kamera, menü, kontroller, oyun döngüsü |
@@ -33,7 +34,7 @@ Yerelde denemek için: `python3 -m http.server`, sonra `http://localhost:8000`.
 - Zemin kuralları: `1base.js` → `SURF`. Her pist farklı arabayı öne çıkarır: sokak tutuş ve denge, ev hız ve drift
 - Pist: `1base.js` → `SOKAK`, `3ev.js` → `EV`, her nokta `[x, z, yarı genişlik]`. `SP[i]` o noktanın pist üzerindeki yeri, eşyalar buna göre dizilir (`2world.js` → `props`)
 - Su birikintileri: `wet(yer, yan, yarıçap)`, rampalar: `ramp(yer, yan, uzunluk, yarı genişlik, yükseklik)`
-- Araba özellikleri: `3cars.js` → `CARS`, `st: [hız, tutuş, denge]`, `of` arazi yeteneği (kum), `zip` temiz inişte küçük turbo
+- Araba özellikleri: `3cars.js` → `CARS`, `st: [hız, tutuş, denge]`, `of` arazi yeteneği (kum), `zip` temiz inişte küçük turbo, `tmp` tampon (çarpınca karşısındaki savrulur)
 - Genel hız: `4game.js` → `step` içindeki `base` ve `acc`
 - Joker sıklığı: `4game.js` → `giveItem`
 - Drift turbosu: `4game.js` → `DT` (dolma eşikleri), turbo süreleri `step` içinde
