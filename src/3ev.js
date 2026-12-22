@@ -74,5 +74,5 @@ function buildHouse(){
  ramp(SP[6]+3,-7,10,4,2);ramp(SP[25]-9,-6.500,11,4.200,2.300);
  flush()}
 function ball2(s,l,r,st){const p=P(s,l);ball(p.x,p.z,r,st)}
-TRACKS.push({ad:'Evin içi',cp:EV,type:(x,z)=>x>36&&z>9.7?'fayans':'parke',h:hpH,pre:()=>{HP=[]},build:buildHouse,boxes:()=>[SP[1]+4,SP[5]-4,SP[9]-4,SP[12]-2,SP[17]-2,SP[20]+14,SP[24]+4,SP[29]-3],
+TRACKS.push({ad:'Evin içi',win:'Ev senin.',cp:EV,type:(x,z)=>x>36&&z>9.7?'fayans':'parke',h:hpH,pre:()=>{HP=[]},build:buildHouse,boxes:()=>[SP[1]+4,SP[5]-4,SP[9]-4,SP[12]-2,SP[17]-2,SP[20]+14,SP[24]+4,SP[29]-3],
  env:'ic',ei:.42,sun:2.5,sunC:0xffdcae,hemi:.92,fog:[260,1200],exp:1});

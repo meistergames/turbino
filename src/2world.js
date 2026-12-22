@@ -124,5 +124,5 @@ function plants(){
  /* yere düşmüş yapraklar */
  const lf=new THREE.CircleGeometry(.5,7);lf.scale(1,.6,1);lf.rotateX(-Math.PI/2);for(let i=0;i<150;i++){const p=P(rnd()*LEN,(rnd()<.5?-1:1)*rr(4,TR[0].hw*.72));const l=locate(p.x,p.z);if(Math.abs(l.lat)>l.q.hw-.3)continue;put('flat',lf,mat(p.x,p.y+.08,p.z,rnd()*6,rr(-.1,.1),0,rr(.7,1.4)),pick([0xc9752a,0xd99a2f,0xa8502a,0x8f9a35]))}}
 
-const TRACKS=[{ad:'Sokak',cp:SOKAK,type:(x,z)=>z<-128?'path':z<-13?(x>0?'cobble':'paver'):'asphalt',h:(x,z)=>7*smooth(-38,-120,z)+1.7*Math.sin(x*.05+.6)*smooth(-126,-158,z),build:buildStreet,boxes:()=>[SP[2]-6,SP[5]+16,SP[9]-2,SP[14]-4,SP[18]-2,SP[22]-6,SP[27]-8],
+const TRACKS=[{ad:'Sokak',win:'Sokak senin.',cp:SOKAK,type:(x,z)=>z<-128?'path':z<-13?(x>0?'cobble':'paver'):'asphalt',h:(x,z)=>7*smooth(-38,-120,z)+1.7*Math.sin(x*.05+.6)*smooth(-126,-158,z),build:buildStreet,boxes:()=>[SP[2]-6,SP[5]+16,SP[9]-2,SP[14]-4,SP[18]-2,SP[22]-6,SP[27]-8],
  env:'dis',ei:.62,sun:3.9,sunC:0xffdcae,hemi:.7,fog:[150,700],exp:1.08}];

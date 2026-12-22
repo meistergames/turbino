@@ -56,5 +56,5 @@ function buildPark(){
  for(let i=0;i<N;i+=1){const q=TR[i];if(q.type==='metal'||q.type==='wood')continue;for(const e of[-1,1])if(rnd()<.75){const p=P((i+rnd())*DS,e*(q.hw+2+Math.pow(rnd(),1.4)*9));if(far(p.x,p.z)>1.6)addB(p.x,p.z,rr(.9,2.300))}}
  KHg=-.7;grassFlush();KHg=0;flush()}
 let KHg=0;const SPINNER=[];
-TRACKS.push({ad:'Çocuk parkı',cp:PARK,type:parkType,h:hpH,slope:1,pre:()=>{HP=[];SPINNER.length=0},build:buildPark,boxes:()=>[SP[1]+10,SP[5]-18,SP[8]+4,SP[11]+6,SP[14]+4,SP[19]-4,SP[23]-6,SP[27]-14],
+TRACKS.push({ad:'Çocuk parkı',win:'Park senin.',cp:PARK,type:parkType,h:hpH,slope:1,pre:()=>{HP=[];SPINNER.length=0},build:buildPark,boxes:()=>[SP[1]+10,SP[5]-18,SP[8]+4,SP[11]+6,SP[14]+4,SP[19]-4,SP[23]-6,SP[27]-14],
  env:'dis',ei:.62,sun:3.8,sunC:0xffe2b8,hemi:.75,fog:[170,720],exp:1.06});
