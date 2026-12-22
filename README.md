@@ -1,5 +1,7 @@
 # Turbino
 
+**Oyna:** https://meistergames.github.io/turbino/
+
 Oyuncak arabalarla dev bir mahallede geçen 3D yarış oyunu. Tarayıcıda çalışır (three.js), telefonda ve bilgisayarda oynanır.
 
 - 6 pist (sokak, evin içi, çocuk parkı, plaj, garaj, okul), 8 araba, 5 rakip, 3 zorluk
