@@ -3,6 +3,7 @@ const EV=[[-20,0,8.2],[40,0,8.2],[100,0,8.2],[134,8,9.5],[146,34,9],[134,64,11],
  [-125,47,10],[-139,24,8.5],[-138,0,8],[-136,-34,6],[-118,-64,11],[-86,-80,12.5],[-54,-72,6],[-24,-84,9],[12,-88,12],[40,-70,12.5],[42,-46,9],[12,-37,8],[-26,-44,7],[-58,-48,9],[-86,-38,10],[-92,-16,9.5],[-70,-1.5,8.4]];
 let HP=[];/* yükseklik çizgisi: [yer, yükseklik] */
 const hs=s=>{for(let i=1;i<HP.length;i++)if(s<HP[i][0]){const a=HP[i-1],b=HP[i];return s<a[0]?0:lerp(a[1],b[1],(s-a[0])/(b[0]-a[0]))}return 0};
+const hpH=(x,z)=>{if(!HP.length)return 0;const l=locate(x,z);return Math.hypot(x-l.q.x,z-l.q.z)<=l.q.hw+1.5?hs(l.s):0};
 const RH=32;
 function buildHouse(){
  HP=[[SP[13]-6,0],[SP[13]+20,3.5],[SP[14]+7,3.5],[SP[14]+7.6,0]];
@@ -73,9 +74,5 @@ function buildHouse(){
  ramp(SP[6]+3,-7,10,4,2);ramp(SP[25]-9,-6.500,11,4.200,2.300);
  flush()}
 function ball2(s,l,r,st){const p=P(s,l);ball(p.x,p.z,r,st)}
-TRACKS.push({ad:'Evin içi',cp:EV,type:(x,z)=>x>36&&z>9.7?'fayans':'parke',h:(x,z)=>{if(!HP.length)return 0;const l=locate(x,z);return Math.hypot(x-l.q.x,z-l.q.z)<=l.q.hw+1.5?hs(l.s):0},pre:()=>{HP=[]},build:buildHouse,boxes:()=>[SP[1]+4,SP[5]-4,SP[9]-4,SP[12]-2,SP[17]-2,SP[20]+14,SP[24]+4,SP[29]-3],
+TRACKS.push({ad:'Evin içi',cp:EV,type:(x,z)=>x>36&&z>9.7?'fayans':'parke',h:hpH,pre:()=>{HP=[]},build:buildHouse,boxes:()=>[SP[1]+4,SP[5]-4,SP[9]-4,SP[12]-2,SP[17]-2,SP[20]+14,SP[24]+4,SP[29]-3],
  env:'ic',ei:.42,sun:2.5,sunC:0xffdcae,hemi:.92,fog:[260,1200],exp:1});
-/* pist değiştirme */
-let trackId=-1;
-function loadTrack(id){if(id===trackId)return;trackId=id;TRACK=TRACKS[id];seed=7;WORLD.traverse(o=>{if(o.isMesh)o.geometry.dispose()});WORLD.clear();for(const l of[RAMPS,CIR,ROOFS,DYN,WET,RUGS,MOVE,boxes])l.length=0;TRACK.pre?.();loadPath(TRACK.cp,TRACK.type);TRACK.build();placeBoxes();
- scene.environment=ENV[TRACK.env];scene.environmentIntensity=TRACK.ei;sun.intensity=TRACK.sun;sun.color.set(TRACK.sunC);hemi.intensity=TRACK.hemi;scene.fog.near=TRACK.fog[0];scene.fog.far=TRACK.fog[1];renderer.toneMappingExposure=TRACK.exp;fitMap()}

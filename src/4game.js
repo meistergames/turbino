@@ -63,7 +63,7 @@ let cars=[],player=null,time=0,raceT=0,state='load',shake=0,laps=3;const inp={l:
 const LVL=[{v:.8,a:.72,rub:.1,use:2.4},{v:.88,a:.84,rub:.09,use:1.5},{v:1,a:1.05,rub:.06,use:1}];let level=1;
 function newCar(def,slot){const g=makeCar(def),s=-7-slot*4.6,p=P(s,(slot%2?1:-1)*4.2);return{def,g,x:p.x,y:p.y,z:p.z,h:p.ang,vx:0,vz:0,vy:0,air:false,i:locate(p.x,p.z).i,s:(s%LEN+LEN)%LEN,lat:0,prog:s,item:null,spin:0,flip:0,ft:1,boost:0,inv:0,sd:1,st:0,pit:0,rol:0,roll:0,stuck:0,fin:0,hold:0,tl:R(3),lt:0,lapT:0,best:0,lap:0,sk:.93+Math.random()*.07,drift:0,thr:0}}
 const DT=[.55,1.25,2.2],DCOL=[0,[.25,.7,1],[1,.5,.08],[.85,.3,1]],driftLv=c=>DT.filter(t=>(c.dch||0)>=t).length;
-function step(c,dt){const[sH,sG,sB]=c.def.st,sv=SURF[c.sf||'asphalt'](sH,sG,sB).v||1,go=state==='race'||state==='end';let thr=0,brk=0,ste=0,dr=0;
+function step(c,dt){const[sH,sG,sB]=c.def.st,sv=SURF[c.sf||'asphalt'](sH,sG,sB,c.def.of).v||1,go=state==='race'||state==='end';let thr=0,brk=0,ste=0,dr=0;
  if(go){if(c===player&&!c.fin&&!auto){ste=clamp(inp.r-inp.l+inp.ax,-1,1);thr=inp.brake?0:1;brk=inp.brake;dr=inp.drift}else[thr,ste,dr]=ai(c,dt)}
  c.inv=Math.max(0,c.inv-dt);c.boost=Math.max(0,c.boost-dt);const dis=c.spin>0||c.flip>0;if(c.spin>0)c.spin-=dt;if(dis){thr=0;ste=0;dr=0}
  let fx=Math.cos(c.h),fz=Math.sin(c.h),vf=c.vx*fx+c.vz*fz,vl=-c.vx*fz+c.vz*fx;
@@ -72,7 +72,7 @@ function step(c,dt){const[sH,sG,sB]=c.def.st,sv=SURF[c.sf||'asphalt'](sH,sG,sB).
  if(!c.air){if(thr)vf+=acc*Math.max(-.7,1-vf/vmax)*dt;else vf-=vf*(dis?1.5:.55)*dt;if(brk)vf=Math.max(-9,vf-42*dt);if(thr===-1)vf-=60*dt;
   /* yüksek hızda sert direksiyon arkayı koparır: tutuş özelliği burada hissedilir */
   /* zemin: toprakta ve suda düşük tutuşlu araba daha çok kayar */
-  const Z=SURF[c.sf=surfAt(c.x,c.z,c.i)](sH,sG,sB);let surf=Z.g;if(WET.some(w=>(w.x-c.x)**2+(w.z-c.z)**2<w.r*w.r)){surf*=.3+sG*.05;vf-=vf*.32*dt;if(Math.abs(vf)>8&&Math.random()<dt*60)puff(c.x-fx*.6+R(.6),c.y+.2,c.z-fz*.6+R(.6),c.vx*.3+R(5),3+Math.random()*4,c.vz*.3+R(5),.45,.3,.8,.8,.88,.92,.7,14)}if(Z.d&&vf>0)vf-=vf*Z.d*dt;
+  const Z=SURF[c.sf=surfAt(c.x,c.z,c.i)](sH,sG,sB,c.def.of);let surf=Z.g;if(WET.some(w=>(w.x-c.x)**2+(w.z-c.z)**2<w.r*w.r)){surf*=.3+sG*.05;vf-=vf*.32*dt;if(Math.abs(vf)>8&&Math.random()<dt*60)puff(c.x-fx*.6+R(.6),c.y+.2,c.z-fz*.6+R(.6),c.vx*.3+R(5),3+Math.random()*4,c.vz*.3+R(5),.45,.3,.8,.8,.88,.92,.7,14)}if(TRACK.slope){const sl=(hs(c.s+1.2)-hs(c.s-1.2))/2.4;if(sl)vf-=26*sl*Math.cos(c.h-at(c.i).ang)*dt}if(Z.d&&vf>0)vf-=vf*Z.d*dt;
   const sp=Math.abs(vf),load=Math.abs(c.st)*sp/41,slip=clamp(load*1.25-(.42+sG*.055+(c.boost>0?.35:0)),0,.75);c.drift=lerp(c.drift,dr&&sp>10?.78:slip*.9,1-Math.exp(-dt*7));
   const grip=(5+sG*1.05)*(c.boost>0&&!dr?1.45:1)*(1-.78*c.drift)*(dis?.25:1)*surf;const nl=vl*Math.exp(-grip*dt);vf+=Math.abs(vl-nl)*(dr?.6:.28)*Math.sign(vf||1);vl=nl;
   const tr=(1.75+sG*.085+(dr?.55:0))*clamp(sp/9,0,1)*(1-.18*clamp(sp/48,0,1))*Math.sign(vf||1);c.h+=c.st*tr*dt;vf-=vf*Math.abs(c.st)*(.16+c.drift*(dr?.04:.22))*dt;
@@ -91,10 +91,11 @@ function step(c,dt){const[sH,sG,sB]=c.def.st,sv=SURF[c.sf||'asphalt'](sH,sG,sB).
  /* kaldırım ve duvarlar */
  const hw=L.q.hw-.62;if(Math.abs(L.lat)>hw){const sg=Math.sign(L.lat),nx=-L.q.tz*sg,nz=L.q.tx*sg,o=Math.abs(L.lat)-hw;c.x-=nx*o;c.z-=nz*o;const vn=c.vx*nx+c.vz*nz;if(vn>0){c.vx-=nx*vn*1.35;c.vz-=nz*vn*1.35;const f=1-clamp(vn*.012,0,.35);c.vx*=f;c.vz*=f;c.h+=clamp(wrapA(L.q.ang-c.h),-1,1)*clamp(vn*.018,0,.3);if(vn>5)bang(c,vn);else if(Math.random()<.3)puff(c.x+nx*.6,c.y+.3,c.z+nz*.6,R(3),2,R(3),.25,.12,.05,1,.8,.4,1,12)}}
  for(const o of CIR){const dx=c.x-o.x,dz=c.z-o.z,rr2=o.r+.8,d2=dx*dx+dz*dz;if(d2<rr2*rr2){const d=Math.sqrt(d2)||.01,nx=dx/d,nz=dz/d;c.x=o.x+nx*rr2;c.z=o.z+nz*rr2;const vn=c.vx*nx+c.vz*nz;if(vn<0){c.vx-=nx*vn*1.4;c.vz-=nz*vn*1.4;bang(c,-vn)}}}
+ for(const o of SPINNER){const dx=c.x-o.x,dz=c.z-o.z,d=Math.hypot(dx,dz);if(d<o.r){c.vx+=-dz/d*o.v*dt*3;c.vz+=dx/d*o.v*dt*3}}
  const ds=wrapS(L.s-c.s);c.s=L.s;c.i=L.i;c.lat=L.lat;c.prog+=ds;
  /* düşey hareket */
  const vyG=(gy-c.gy)/dt;if(!c.air){if(c.gy!==undefined&&gy<c.y-.22){c.air=true;c.vy=clamp(c.lvy||0,-2,12)}else{c.y=gy;c.lvy=c.gy===undefined?0:lerp(c.lvy||0,clamp(vyG,-14,14),.5)}}
- if(c.air){c.vy-=27*dt;c.y+=c.vy*dt;if(c.y<=gy){const im=-c.vy;c.y=gy;c.air=false;c.lvy=0;if(im>7&&!dis){for(let i=0;i<6;i++)dust(c,1);if(c===player)shake=Math.max(shake,im*.02);if(im>13.5+sB*.55||(Math.abs(c.rol)>.3&&sB<4))spin(c,.6)}if(c.flip>0&&im>4)c.vy=im*.3,c.air=true}}
+ if(c.air){c.vy-=27*dt;c.y+=c.vy*dt;if(c.y<=gy){const im=-c.vy;c.y=gy;c.air=false;c.lvy=0;if(im>7&&!dis){for(let i=0;i<6;i++)dust(c,1);if(c===player)shake=Math.max(shake,im*.02);if(!c.fin&&im>8.5&&c.def.zip&&!(im>17+sB*.55)){c.boost=Math.max(c.boost,.9);sfx.boost(near(c)*.5)}if(im>(at(c.i).type==='kaucuk'||at(c.i).type==='kum'?16:13.5)+sB*.55+(c.def.zip?3:0)||(Math.abs(c.rol)>.3&&sB<4))spin(c,.6)}if(c.flip>0&&im>4)c.vy=im*.3,c.air=true}}
  c.gy=gy;if(c.flip>0){c.flip-=dt;if(c.flip<=0)c.flip=0}
  const mv=Math.hypot(c.vx,c.vz);if(go&&!c.fin&&mv<2.2&&!dis){c.stuck+=dt;if(c.stuck>(c===player&&!auto?2.6:1.6))respawn(c)}else c.stuck=0;
  if(!c.air&&mv>6&&(c.drift>.45||c.spin>0)&&Math.random()<dt*46)dust(c,.8);if(SURF[c.sf]?.(5,5,5).dust&&!c.air&&mv>12&&Math.random()<dt*22)dust(c,.6);
@@ -113,7 +114,7 @@ function ai(c,dt){const L=LVL[level],v=Math.hypot(c.vx,c.vz);c.lt-=dt;if(c.lt<=0
  for(const o of CIR)dodge(o.x,o.z,o.r);if(level){for(const o of oils)dodge(o.x,o.z,2);for(const o of bowls)dodge(o.x,o.z,1.3)}for(const r of RAMPS){const d=wrapS(r.s+r.len/2-c.s);if(d>-r.len&&d<8+v&&Math.abs(c.lat-r.lat)<r.w+1.6){const near=wrapS(r.s-c.s)>9;tl=near&&Math.abs(c.lat-r.lat)>r.w-.8?r.lat+Math.sign(c.lat-r.lat||1)*(r.w+1.8):r.lat}else if(d>-r.len&&d<8+v&&Math.abs(tl-r.lat)<r.w+1.8)tl=r.lat+Math.sign(c.lat-r.lat)*(r.w+2)}
  for(const o of cars)if(o!==c){const d=o.prog-c.prog;if(d>0&&d<6&&Math.abs(o.lat-c.lat)<1.7&&Math.hypot(o.vx,o.vz)<v+1)tl+=o.lat>c.lat?-2.6:2.6}
  tl=clamp(tl,-(q.hw-1.4),q.hw-1.4);const g=P(c.s+look,tl),e=wrapA(Math.atan2(g.z-c.z,g.x-c.x)-c.h);let mk=0;for(let j=4;j<v*.85/DS;j+=5)mk=Math.max(mk,Math.abs(at(c.i+j).k));
- const vc=Math.sqrt((c.sf==='parke'||c.sf==='fayans'?(c.sf==='parke'?51:40+(6-c.def.st[1])*1.6):34+c.def.st[1]*3.1)*L.a/Math.max(mk,.008))*(c.boost>0?1.15:1),gap=player?clamp((c.prog-player.prog)/60,-1,1):0;c.lim=c===player?1:L.v*c.sk*(1-gap*L.rub*(gap>0?1.5:1));if(c.fin)c.lim=.6;
+ const vc=Math.sqrt((c.sf==='kum'?30+c.def.of*28:c.sf==='parke'||c.sf==='fayans'?(c.sf==='parke'?51:40+(6-c.def.st[1])*1.6):34+c.def.st[1]*3.1)*L.a/Math.max(mk,.008))*(c.boost>0?1.15:1),gap=player?clamp((c.prog-player.prog)/60,-1,1):0;c.lim=c===player?1:L.v*c.sk*(1-gap*L.rub*(gap>0?1.5:1));if(c.fin)c.lim=.6;
  if(c.item&&!c.fin&&(c!==player||auto)){c.hold-=dt;if(c.hold<0){let ok=true;const hi=c.item;if(hi==='turbo')ok=mk<.016;if(hi==='oil'||hi==='bowl')ok=(at(c.i).hw<7.5&&cars.some(o=>c.prog-o.prog>2&&c.prog-o.prog<45))||c.hold<-7;if(hi==='wave')ok=cars.some(o=>o!==c&&Math.hypot(o.x-c.x,o.z-c.z)<13);if(hi==='bomb'||hi==='rocket')ok=cars.some(o=>Math.abs(o.prog-c.prog)<60&&o!==c);if(ok)useItem(c)}}
  return[v>vc*1.12?-1:v>vc?0:1,clamp(e*2.7,-1,1),c===player&&testDrift&&Math.abs(at(c.i+5).k)>.011?1:0]}
 let testDrift=false;

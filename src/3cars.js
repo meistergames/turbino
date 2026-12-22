@@ -1,12 +1,12 @@
 /* ---------- 8 araba ---------- */
 const CARS=[
- {n:'Meister',d:'Her işe uygun, dengeli',st:[6,6,6],c:0xe2352b,a:0xfff6e6,k:'hatch'},
+ {n:'Meister',d:'Her işe uygun, dengeli',st:[6,6,6],c:0xe2352b,a:0xfff6e6,k:'hatch',of:.35},
  {n:'Şimşek',d:'Düzlükte uçar, virajda ister',st:[9,5,4],c:0xffc21f,a:0x222226,k:'sport'},
- {n:'Toprak',d:'Viraj canavarı ralli arabası',st:[6,8,6],c:0x1f6fb8,a:0xf4f1ea,k:'rally'},
- {n:'Dozer',d:'Ağır, kolay kolay devrilmez',st:[5,6,9],c:0x3f8f4a,a:0xffc21f,k:'monster'},
- {n:'Çekirge',d:'Çevik buggy, rampaları sever',st:[7,7,4],c:0xf0701e,a:0x2a2a2e,k:'buggy'},
+ {n:'Toprak',d:'Viraj canavarı ralli arabası',st:[6,8,6],c:0x1f6fb8,a:0xf4f1ea,k:'rally',of:.7},
+ {n:'Dozer',d:'Ağır, kolay kolay devrilmez',st:[5,6,9],c:0x3f8f4a,a:0xffc21f,k:'monster',of:1},
+ {n:'Çekirge',d:'Çevik buggy, rampaları sever',st:[7,7,4],c:0xf0701e,a:0x2a2a2e,k:'buggy',of:1,zip:1},
  {n:'Kaymak',d:'Yan yan gitmek için doğmuş',st:[8,3,7],c:0x7b4fc0,a:0xff8fb0,k:'coupe'},
- {n:'Dolmuş',d:'Yavaş ama yıkılmaz minibüs',st:[4,7,8],c:0x35b0b5,a:0xfff6e6,k:'van'},
+ {n:'Dolmuş',d:'Yavaş ama yıkılmaz minibüs',st:[4,7,8],c:0x35b0b5,a:0xfff6e6,k:'van',of:.45},
  {n:'Jilet',d:'En hızlısı, en kırılganı',st:[10,7,1],c:0xf4f1ea,a:0xe2352b,k:'formula'}];
 /* yan profil (x ileri, y yukarı) → pahlı gövde */
 function prof(pts,w,b=.05){const s=new THREE.Shape();pts.forEach((p,i)=>i?(p.length>2?s.quadraticCurveTo(p[2],p[3],p[0],p[1]):s.lineTo(p[0],p[1])):s.moveTo(p[0],p[1]));s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:w-b*2,bevelEnabled:true,bevelSize:b,bevelOffset:-b,bevelThickness:b,bevelSegments:3,curveSegments:8});g.translate(0,0,-(w-b*2)/2);return g}

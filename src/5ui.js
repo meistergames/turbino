@@ -33,7 +33,7 @@ function hud(){const r=rankOf(player)+1,l=clamp(Math.floor(player.prog/LEN)+1,1,
 function clearRace(){for(const c of cars)scene.remove(c.g.root);cars=[];player=null;for(const l of[oils,bombs,waves,bowls])while(l.length)kill(l,0);for(const b of boxes){b.off=0;b.m.visible=true}resetDyn();if(S.eg){S.eg.gain.value=0;S.sg.gain.value=0}}
 function menu(){clearRace();state='menu';$('hud').hidden=true;$('end').hidden=true;$('menu').hidden=false;choose(sel)}
 function choose(i){sel=(i+8)%8;showT=time;save('kgpCar',sel);if(show)scene.remove(show.root);const d=CARS[sel];show=makeCar(d);show.root.position.set(-8,0,1);$('cn').textContent=d.n;$('cd').textContent=d.d;d.st.forEach((v,k)=>$('b'+k).style.width=v*10+'%')}
-function levelUI(){[...$('trk').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===trackId));[...$('diff').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===level))}
+function levelUI(){$('tn').textContent=TRACKS[trackId].ad;[...$('diff').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===level))}
 function start(){clearRace();camera.clearViewOffset();if(show){scene.remove(show.root);show=null}const o=CARS.map((_,i)=>i).filter(i=>i!==sel).sort(()=>Math.random()-.5).slice(0,5);o.splice(3,0,sel);cars=o.map((d,i)=>newCar(CARS[d],i));player=cars[3];for(const c of cars)c.want=R(.5);
  state='count';cdT=3.6;raceT=0;shake=0;lastHud='';noteT=0;$('note').textContent='';$('menu').hidden=true;$('end').hidden=true;$('hud').hidden=false;hudItem();for(const c of cars)pose(c,.016);camP.y=player.y+2;chase(.016,true);
  let n='';try{n=localStorage.kgpHelp2}catch{}if(!n){note(matchMedia('(pointer:coarse)').matches?'Gaz otomatik. Kaydır tuşunu virajda basılı tut, bırakınca turbo atar.':'Ok tuşları: direksiyon ve fren. Boşluk: virajda kaydır, bırakınca turbo. Enter: joker');noteT=6;save('kgpHelp2',1)}}
@@ -41,7 +41,7 @@ function finish(){state='end';const r=rankOf(player)+1;sfx.pick();$('msg').textC
 for(const k in ITEMS)new Image().src='ico/'+k+'.webp';
 /* girişler */
 $('prev').onclick=()=>choose(sel-1);$('next').onclick=()=>choose(sel+1);$('go').onclick=$('again').onclick=()=>{audioInit();start()};$('back').onclick=$('quit').onclick=menu;
-[...$('trk').children].forEach((b,i)=>b.onclick=()=>{if(i===trackId)return;$('lt').textContent=TRACKS[i].ad+' hazırlanıyor…';$('load').hidden=false;setTimeout(()=>{loadTrack(i);save('turbinoPist',i);levelUI();$('load').hidden=true},60)});
+const goTrack=d=>{const i=(trackId+d+TRACKS.length)%TRACKS.length;$('lt').textContent=TRACKS[i].ad+' hazırlanıyor…';$('load').hidden=false;setTimeout(()=>{loadTrack(i);save('turbinoPist',i);levelUI();$('load').hidden=true},60)};$('tp').onclick=()=>goTrack(-1);$('tx').onclick=()=>goTrack(1);
 [...$('diff').children].forEach((b,i)=>b.onclick=()=>{level=i;save('kgpLvl',i);levelUI()});$('snd').onclick=()=>{S.on=!S.on;if(S.m)S.m.gain.value=S.on?.5:0;$('snd').style.opacity=S.on?1:.4};
 const hold=(id,k)=>{const e=$(id);e.addEventListener('pointerdown',v=>{v.preventDefault();e.setPointerCapture(v.pointerId);inp[k]=1;e.classList.add('down')});for(const n of['pointerup','pointercancel','lostpointercapture'])e.addEventListener(n,()=>{inp[k]=0;e.classList.remove('down')})};hold('drift','drift');hold('brake','brake');
 $('item').addEventListener('pointerdown',e=>{e.preventDefault();if(player&&state==='race')useItem(player)});
