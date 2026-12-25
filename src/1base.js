@@ -8,6 +8,12 @@ let seed=7;const rnd=()=>{seed=seed*16807%2147483647;return seed/2147483647},rr=
 const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
 /* ölçek: 1 birim ≈ 20 cm. Oyuncak araba ≈ 2 birim, kaldırım ≈ 0.8, ev ≈ 45 */
 
+/* 5) yüksek kalite gölge (PCSS): eşya yere yakınsa keskin, uzaklaştıkça yumuşak */
+{const K='shadowmap_pars_fragment',s=THREE.ShaderChunk[K],a=s.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )'),b=s.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )',a);if(a>0&&b>a)THREE.ShaderChunk[K]=s.slice(0,a)+`#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
+ float rot=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832,bs=0.,bn=0.;
+ for(int i=0;i<12;i++){float r=sqrt((float(i)+.5)/12.),t=rot+float(i)*2.39996;float d=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+vec2(cos(t),sin(t))*r*.011));if(d<shadowCoord.z-.0004){bs+=d;bn+=1.;}}
+ if(bn>0.){float w=clamp((shadowCoord.z-bs/bn)*.16,.0005,.012);shadow=0.;for(int i=0;i<22;i++){float r=sqrt((float(i)+.5)/22.),t=rot+float(i)*2.39996;shadow+=texture2DCompare(shadowMap,shadowCoord.xy+vec2(cos(t),sin(t))*r*w,shadowCoord.z);}shadow/=22.;}
+ `+s.slice(b)}
 /* ---------- sahne ---------- */
 const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -15,22 +21,22 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(65,1,.15,1400);
 scene.fog=new THREE.Fog(0xc9d8df,150,700);
 const sunDir=V(-.62,.5,.42).normalize();
-const sky=new THREE.Mesh(new THREE.SphereGeometry(1000,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{s:{value:sunDir}},
+const sky=new THREE.Mesh(new THREE.SphereGeometry(1000,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{s:{value:sunDir},w:{value:0}},
  vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`varying vec3 d;uniform vec3 s;
+ fragmentShader:`varying vec3 d;uniform vec3 s;uniform float w;
  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
  float fb(vec2 p){float a=.5,r=0.;for(int i=0;i<5;i++){r+=a*n(p);p*=2.1;a*=.5;}return r;}
  void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(vec3(.80,.89,.92),vec3(.20,.49,.80),pow(y,.55));
  float g=max(dot(v,s),0.);c+=vec3(1.,.75,.4)*pow(g,8.)*.22+vec3(1.,.95,.8)*smoothstep(.9992,.9996,g)*3.;
  vec2 q=v.xz/(y+.12)*1.5;float k=smoothstep(.5,.78,fb(q+3.))*smoothstep(.02,.2,y);float sh=fb(q*1.6+s.xz*.4);
- c=mix(c,mix(vec3(1.),vec3(.74,.8,.88),sh*.8),k*.92);gl_FragColor=vec4(c,1.);
+ c=mix(c,mix(vec3(1.),vec3(.74,.8,.88),sh*.8),k*.92);if(w>0.){float q2=fb(q*.8+1.7);c=mix(c,mix(vec3(.115,.145,.18),mix(vec3(.035,.05,.075),vec3(.15,.18,.215),q2),smoothstep(0.,.3,y))+vec3(.2,.17,.12)*pow(g,14.),w);}gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
  }`}));sky.renderOrder=-1;scene.add(sky);
-const ENV={},WORLD=new THREE.Group();scene.add(WORLD);
+const ENV={},WORLD=new THREE.Group();scene.add(WORLD);let envSky;
 {const p=new THREE.PMREMGenerator(renderer),s=new THREE.Scene();s.add(sky.clone());
  const g=new THREE.Mesh(new THREE.CircleGeometry(900,32),new THREE.MeshBasicMaterial({color:0x6d7358}));g.rotation.x=-Math.PI/2;g.position.y=-30;s.add(g);
- ENV.dis=p.fromScene(s,0,.1,2000).texture;ENV.ic=p.fromScene(new RoomEnvironment(),.04).texture}
+ envSky=v=>{sky.material.uniforms.w.value=v;g.material.color.set(v?0x23282b:0x6d7358);return p.fromScene(s,0,.1,2000).texture};ENV.dis=envSky(0);ENV.ic=p.fromScene(new RoomEnvironment(),.04).texture}
 const hemi=new THREE.HemisphereLight(0xe8e6e0,0x7a7355,.7);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffdcae,3.9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-46,right:46,top:46,bottom:-46,near:1,far:260});sun.shadow.bias=-.0006;sun.shadow.normalBias=.06;scene.add(sun,sun.target);

@@ -28,6 +28,7 @@ Oyuncak arabalarla dev bir mahallede geçen 3D yarış oyunu. Tarayıcıda çal�
 | `src/4game.js` | Ses, parçacıklar, jokerler, sürüş fiziği (`step`), rakipler (`ai`) |
 | `src/5ui.js` | Görüntü efektleri, kamera, menü, kontroller, oyun döngüsü |
 | `src/6kupa.js` | Kupa modu: pist sırası (`CUPO`), puanlar (`PTS`), puan tablosu, kürsü |
+| `src/5efekt.js` | 12 grafik efekti, kalite kademeleri ve ayar ekranı (`GFX`, `GP` hazır ayarlar, `gfxApply`) |
 | `src/6net.js` | Çevrimiçi yarış: oda, eşitleme, uzaktaki arabalar (`remStep`), joker olayları |
 | `src/7son.js` | Açılış |
 | `lib/` | PeerJS 1.5.5 (telefonları doğrudan bağlar) |
