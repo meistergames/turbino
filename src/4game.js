@@ -73,7 +73,7 @@ function step(c,dt){if(c.rem)return remStep(c,dt);const[sH,sG,sB]=c.def.st,sv=SU
  c.inv=Math.max(0,c.inv-dt);c.boost=Math.max(0,c.boost-dt);const dis=c.spin>0||c.flip>0;if(c.spin>0)c.spin-=dt;if(dis){thr=0;ste=0;dr=0}
  let fx=Math.cos(c.h),fz=Math.sin(c.h),vf=c.vx*fx+c.vz*fz,vl=-c.vx*fz+c.vz*fx;
  const base=sv*(33+sH*1.12)*(c.lim??1),vmax=base*(c.boost>0?1.42:1),acc=(19+sH*.42+sG*.35)*(c.boost>0?3:1);
- c.st=lerp(c.st,ste,1-Math.exp(-dt*(9+sG*.4)));c.thr=thr;
+ c.st=lerp(c.st,ste,1-Math.exp(-dt*(9+sG*.4)*(c===player&&!auto?[.55,.72,1][scn.dir]:1)));c.thr=thr;
  if(!c.air){if(thr)vf+=acc*Math.max(-.7,1-vf/vmax)*dt;else vf-=vf*(dis?1.5:.55)*dt;if(brk)vf=Math.max(-9,vf-42*dt);if(thr===-1)vf-=60*dt;
   /* yüksek hızda sert direksiyon arkayı koparır: tutuş özelliği burada hissedilir */
   /* zemin: toprakta ve suda düşük tutuşlu araba daha çok kayar */

@@ -4,8 +4,8 @@ const SAAT=[{n:'Sabah',d:[.72,.36,.5],h:[.94,.80,.67],z:[.28,.48,.76],b:[1,.93,.
  {n:'Öğle',d:[-.62,.5,.42],h:[.80,.89,.92],z:[.20,.49,.80],b:[1,1,1],s:1,c:0,he:1,ei:1,ok:[1.3,1.3,1.3],dk:0,ex:1},
  {n:'Akşam',d:[-.86,.27,.3],h:[1,.56,.30],z:[.13,.18,.40],b:[1,.62,.45],s:.9,c:0xffb27a,he:.7,ei:.62,ok:[.9,.76,.72],dk:.45,ex:1.08},
  {n:'Gece',d:[-.45,.62,.5],h:[.034,.050,.090],z:[.007,.012,.032],b:[.06,.075,.11],s:.13,c:0x9db6ff,he:.17,ei:2.6,ok:[.2,.22,.27],dk:1,ex:1.35}];
-const HAVA=['Açık','Yağmur','Fırtına','Kar','Rüzgar'],scn={saat:4,hava:5,tek:1};
-try{const o=JSON.parse(localStorage.turbinoSahne||'null');if(o)for(const[k,n]of[['saat',5],['hava',6],['tek',2]])if(Number.isInteger(o[k])&&o[k]>=0&&o[k]<n)scn[k]=o[k];if(!o&&gfx.rain===0){scn.hava=0;gfx.rain=1}}catch{}
+const HAVA=['Açık','Yağmur','Fırtına','Kar','Rüzgar'],scn={saat:4,hava:5,tek:1,dir:1};
+try{const o=JSON.parse(localStorage.turbinoSahne||'null');if(o)for(const[k,n]of[['saat',5],['hava',6],['tek',2],['dir',3]])if(Number.isInteger(o[k])&&o[k]>=0&&o[k]<n)scn[k]=o[k];if(!o&&gfx.rain===0){scn.hava=0;gfx.rain=1}}catch{}
 let sT=1,sW=1,raced=false;const bag=(l)=>{let b=[];return()=>{if(!b.length)b=[...l].sort(()=>Math.random()-.5);return b.pop()}},nextT=bag([0,1,2,3]),nextW=bag([0,0,1,2,3,4]);
 /* değişkende her yarışta yeni saat ve hava gelir, hepsi sırayla görülür */
 function roll(){sT=scn.saat<4?scn.saat:nextT();sW=scn.hava<5?scn.hava:nextW()}
@@ -57,15 +57,18 @@ function grime(c,v,dt){const u=c.g.u;if(!u)return;if(!c.air&&v>5){const k=DIRT[c
  if((NOW.wet||NOW.snow)&&!c.air&&v>12&&(c===player||Math.hypot(c.x-camera.position.x,c.z-camera.position.z)<55)&&Math.random()<dt*[0,14,26,40][gfx.rain]){const e=Math.random()<.5?-1:1,fx=Math.cos(c.h),fz=Math.sin(c.h),s=NOW.snow;puff(c.x-fx*.8-fz*.45*e,c.y+.2,c.z-fz*.8+fx*.45*e,c.vx*.45-fz*e*1.6+R(1.2),2.2+Math.random()*2.6,c.vz*.45+fx*e*1.6+R(1.2),.42,.22,s?.75:1.05,...(s?[.9,.93,.98,.5]:[.66,.72,.78,.2]),9)}}
 const dent=(c,v)=>{c.dmg=Math.min(1,(c.dmg||0)+v)};
 /* boyanın üstündeki her şey tek gölgelendiricide: kapı çizgisi, çamur, çizik, su damlası */
-function carMats(def){const u={mud:{value:0},dmg:{value:0},mc:{value:new THREE.Color(.16,.11,.07)},pn:{value:/hatch|sport|rally|coupe|van/.test(def.k)?1:0}},o={u};
+function carMats(def,G){const[lv,no]=LIV[def.k],ar=G.arch||[9,9,0,0,9],u={ac:{value:new THREE.Color(def.a)},lv:{value:lv},no:{value:no},nm:{value:numTex(no)},ar:{value:new THREE.Vector4(...ar)},az:{value:ar[4]},mud:{value:0},dmg:{value:0},mc:{value:new THREE.Color(.16,.11,.07)},pn:{value:/hatch|sport|rally|coupe|van|monster/.test(def.k)?1:0}},o={u};
  for(const k of['paint','gloss','glass']){const m=CM[k].clone();m.onBeforeCompile=()=>{};patch(m,'araba'+k,()=>{const r=RIM(1);return{
-  color_fragment:`float mn=texture2D(nT,vLP.xy*.33+vLP.z*.19).a*.55+texture2D(nT,vLP.zx*.7+vLP.y*.5).r*.45,md=mud<=0.?0.:smoothstep(1.02-mud*.98,1.2-mud*.8,mn*.78+(.8-vLP.y)*.5)*${k==='glass'?'.55':'.93'};
+  color_fragment:`${k==='paint'?`vec3 fn=normalize(cross(dFdx(vLP),dFdy(vLP)));if(abs(vLP.z)>az&&abs(fn.y)<.8&&(distance(vLP.xy,ar.xz)<ar.w||distance(vLP.xy,ar.yz)<ar.w))discard;
+  float aw=fwidth(vW)*.75+1e-4,gl=smoothstep(-aw,aw,vW),tr=smoothstep(-.017-aw,-.017+aw,vW)*(1.-gl),be=0.;{float z=abs(vLP.z),e=fwidth(vLP.z)+.002,ey=fwidth(vLP.y)+.002;if(lv==1)be=smoothstep(.035-e,.035,z)*(1.-smoothstep(.115,.115+e,z));else if(lv==2){float q=vLP.y-.30-(vLP.x+.95)*.13;be=smoothstep(0.,ey,q)*(1.-smoothstep(.085,.085+ey,q))*step(.3,z);be=max(be,smoothstep(.105,.105+ey,q)*(1.-smoothstep(.125,.125+ey,q))*step(.3,z));be*=step(abs(fn.y),.75);}else if(lv==3)be=smoothstep(.70,.70+ey,vLP.y)*(1.-smoothstep(.755,.755+ey,vLP.y))*step(.3,z);else if(lv==4)be=(1.-smoothstep(.27,.27+ey,vLP.y+(vLP.x)*.05))*step(.3,z);}
+  diffuseColor.rgb=mix(diffuseColor.rgb,ac,be);if(no>0&&abs(vLP.z)>.3){vec2 q=vec2(vLP.x-.02,vLP.y-(no==4?.44:.36))/.098;if(vLP.z<0.)q.x=-q.x;float d=length(q),e=fwidth(d);vec3 t=texture2D(nm,q*.5+.5).rgb;diffuseColor.rgb=mix(diffuseColor.rgb,t,1.-smoothstep(1.-e,1.,d));}
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.013,.015),tr);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.014,.019,.024),gl);`:''}float mn=texture2D(nT,vLP.xy*.33+vLP.z*.19).a*.55+texture2D(nT,vLP.zx*.7+vLP.y*.5).r*.45,md=mud<=0.?0.:smoothstep(1.02-mud*.98,1.2-mud*.8,mn*.78+(.8-vLP.y)*.5)*${k==='glass'?'.55':'.93'};
   float sc=dmg<=0.?0.:smoothstep(.76,.86,texture2D(nT,vec2(vLP.x*.22+vLP.y*.09,vLP.y*4.3+vLP.z*3.1)).a+dmg*.07-.04)*smoothstep(1.-dmg,1.25-dmg,texture2D(nT,vLP.xz*.4+.3).r+.25)*${k==='glass'?'.25':'.62'};
-  ${k==='paint'?'if(pn>0.&&abs(vLP.z)>.34&&vLP.y>.25&&vLP.y<.64){float w=fwidth(vLP.x)*.9+.004,l=min(abs(vLP.x-.36),abs(vLP.x+.27));diffuseColor.rgb*=1.-.62*smoothstep(w*1.6,w*.5,l);}':''}
+  ${k==='paint'?'if(pn>0.&&vW<-.004){float w=fwidth(vLP.x)*.8+.0035,l=9.;if(abs(vLP.z)>.3&&vLP.y>.2)l=min(abs(vLP.x-.3),abs(vLP.x+.26));diffuseColor.rgb*=1.-.75*smoothstep(w*1.6,w*.5,l);}':''}
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.42,.44),sc);diffuseColor.rgb=mix(diffuseColor.rgb,mc*(.7+mn*.6),md);`,
-  roughnessmap_fragment:'roughnessFactor=mix(mix(roughnessFactor,.5,sc),.97,md);',metalnessmap_fragment:'metalnessFactor*=1.-md;',
+  roughnessmap_fragment:(k==='paint'?'roughnessFactor=mix(mix(roughnessFactor,.7,tr),.05,gl);':'')+'roughnessFactor=mix(mix(roughnessFactor,.5,sc),.97,md);',metalnessmap_fragment:(k==='paint'?'metalnessFactor=mix(metalnessFactor*(1.-tr),.35,gl);':'')+'metalnessFactor*=1.-md;',
   clearcoat_normal_fragment_maps:'#ifdef USE_CLEARCOAT\nif(uD>0.&&uCar>1.){float h=texture2D(nT,vLP.xz*1.15+vLP.y*.8).b;vec3 X=normalize(dFdx(vViewPosition)),Y=normalize(dFdy(vViewPosition));clearcoatNormal=normalize(clearcoatNormal+(X*dFdx(h)+Y*dFdy(h))*1.1);}\n#endif',
-  lights_physical_fragment:'#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=1.-max(md,sc*.8);\n#endif',...r}},u,'uniform float mud,dmg,pn;uniform vec3 mc;\n');o[k]=m}
+  lights_physical_fragment:'#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=1.-max(md,sc*.8);\n#endif',...r}},u,'uniform float mud,dmg,pn,az;uniform vec3 mc,ac;uniform int lv,no;uniform sampler2D nm;uniform vec4 ar;varying float vW;\n',k==='paint'?'attribute float w;varying float vW;\n':'varying float vW;\n',k==='paint'?'vW=w;':'vW=-1.;');o[k]=m}
  return o}
 
 /* yarış sonu ağır çekim: son saniyeler kaydedilir, pist kenarından yarı hızda oynatılır */
@@ -80,9 +83,9 @@ $('rg').onclick=()=>repEnd(true);
 
 /* ayar ekranı: her değişiklik arkadaki sahnede hemen görünür */
 let gPause=false;const LV=['Kapalı','Düşük','Orta','Yüksek'];
-const SR=[['saat','Gün saati',[...SAAT.map(s=>s.n),'Değişken']],['hava','Hava',[...HAVA,'Değişken']],['tek','Yarış sonu ağır çekim',['Kapalı','Açık']]];
+const SR=[['saat','Gün saati',[...SAAT.map(s=>s.n),'Değişken']],['hava','Hava',[...HAVA,'Değişken']],['tek','Yarış sonu ağır çekim',['Kapalı','Açık']],['dir','Direksiyon',['Yumuşak','Normal','Hassas']]];
 function gfxUI(){$('gs').innerHTML=SR.map(([k,n,l])=>`<div class="gr"><span>${n}</span><div class="seg" role="group" aria-label="${n}">${l.map((t,i)=>`<button data-s="${k}" data-v="${i}" aria-pressed="${scn[k]===i}">${t}</button>`).join('')}</div></div>`).join('');$('gp').innerHTML=GP.map(([n,v],i)=>`<button data-p="${i}" aria-pressed="${GFX.every(([k],j)=>gfx[k]===v[j])}">${n}</button>`).join('');$('gl').innerHTML=GFX.map(([k,n])=>`<div class="gr"><span>${n}</span><div class="seg" role="group" aria-label="${n}">${LV.map((l,i)=>`<button data-k="${k}" data-v="${i}" aria-pressed="${gfx[k]===i}">${l}</button>`).join('')}</div></div>`).join('')}
 function gfxSet(o){Object.assign(gfx,o);save('turbinoGfx',JSON.stringify(gfx));dpr=Math.min(devicePixelRatio||1,2);renderer.setPixelRatio(dpr);acc=fr=0;gfxApply();$('gfx').querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',gfx[b.dataset.k]===+b.dataset.v));$('gp').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',GFX.every(([k],j)=>gfx[k]===GP[i][1][j])));$('gh').hidden=TRACK.env==='dis'}
 const gfxOpen=v=>{if(v){gfxUI();$('gh').hidden=TRACK.env==='dis'}$('gfx').hidden=!v;gPause=v&&!net.on;$('menu').classList.toggle('dim',v)};
 $('gb').onclick=$('gb2').onclick=()=>gfxOpen(true);$('gx').onclick=()=>gfxOpen(false);
-$('gfx').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.s){scn[b.dataset.s]=+b.dataset.v;save('turbinoSahne',JSON.stringify(scn));if(b.dataset.s!=='tek'){if(b.dataset.s==='hava'&&scn.hava&&!gfx.rain)gfx.rain=1;roll();gfxApply()}gfxUI()}else if(b?.dataset.k)gfxSet({[b.dataset.k]:+b.dataset.v});else if(b?.dataset.p)gfxSet(Object.fromEntries(GFX.map(([k],i)=>[k,GP[b.dataset.p][1][i]])))});
+$('gfx').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.s){scn[b.dataset.s]=+b.dataset.v;save('turbinoSahne',JSON.stringify(scn));if(b.dataset.s==='saat'||b.dataset.s==='hava'){if(b.dataset.s==='hava'&&scn.hava&&!gfx.rain)gfx.rain=1;roll();gfxApply()}gfxUI()}else if(b?.dataset.k)gfxSet({[b.dataset.k]:+b.dataset.v});else if(b?.dataset.p)gfxSet(Object.fromEntries(GFX.map(([k],i)=>[k,GP[b.dataset.p][1][i]])))});

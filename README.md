@@ -18,7 +18,7 @@ Oyuncak arabalarla dev bir mahallede geçen 3D yarış oyunu. Tarayıcıda çal�
 | `src/head.html` | Sayfa, menü ve arayüz stili |
 | `src/1base.js` | Sahne, ışık, dokular, pist çizgisi (`curve`), rampa listesi |
 | `src/2world.js` | Yol, kaldırım, evler, bitkiler, eşyalar |
-| `src/3cars.js` | 8 araba: özellikler (`CARS`) ve modeller |
+| `src/3cars.js` | 8 araba: özellikler (`CARS`) ve modeller. Gövdeler yan görünüş eğrilerinden örülür (`loft`); cam, şerit ve numara boya gölgelendiricisinde (`5hava.js`). Direksiyon hassasiyeti Grafik menüsünde (`scn.dir`) |
 | `src/3ev.js` | Evin içi pisti |
 | `src/3park.js` | Çocuk parkı pisti (salıncak, atlıkarınca, tahterevalli, kaydırak) |
 | `src/3plaj.js` | Plaj pisti (dalga: `seaL`, derin/ıslak kum, yengeçler) |
