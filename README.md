@@ -28,7 +28,11 @@ Oyuncak arabalarla dev bir mahallede geçen 3D yarış oyunu. Tarayıcıda çal�
 | `src/4game.js` | Ses, parçacıklar, jokerler, sürüş fiziği (`step`), rakipler (`ai`) |
 | `src/5ui.js` | Görüntü efektleri, kamera, menü, kontroller, oyun döngüsü |
 | `src/6kupa.js` | Kupa modu: pist sırası (`CUPO`), puanlar (`PTS`), puan tablosu, kürsü |
-| `src/5efekt.js` | 12 grafik efekti, kalite kademeleri ve ayar ekranı (`GFX`, `GP` hazır ayarlar, `gfxApply`) |
+| `src/5efekt.js` | 16 grafik ayarı, kalite kademeleri ve ayar ekranı (`GFX`, `GP` hazır ayarlar, `gfxApply`) |
+| `src/5hava.js` | Gün saati (`SAAT`), hava, sokak lambası ışığı, lastik izi, araba kiri, ağır çekim tekrar, ayar ekranı |
+| `src/5model.js` | Gerçek eşya modellerini yükler, yakındakileri çizer |
+| `src/2esya.js` | Eşyaların yerleri, `tools/yerlestir.py` üretir |
+| `mdl/` | Poly Haven modelleri (küçültülmüş glb) |
 | `src/6net.js` | Çevrimiçi yarış: oda, eşitleme, uzaktaki arabalar (`remStep`), joker olayları |
 | `src/7son.js` | Açılış |
 | `lib/` | PeerJS 1.5.5 (telefonları doğrudan bağlar) |
@@ -54,5 +58,7 @@ Yerelde denemek için: `python3 -m http.server`, sonra `http://localhost:8000`.
 Telefonlar WebRTC ile doğrudan bağlanır; PeerJS'in ücretsiz sunucusu sadece birbirlerini bulmalarını sağlar. Herkes kendi arabasını hesaplar, odayı kuran botları yürütür. İsabete vurulan arabanın sahibi karar verir. Oyunun bir web adresinde durması gerekir (GitHub Pages), Claude önizlemesinde bağlantı kapalıdır.
 
 ## Kaynaklar
+
+Eşya modelleri [Poly Haven](https://polyhaven.com), CC0.
 
 Dokular [Poly Haven](https://polyhaven.com), CC0. 3D motor [three.js](https://threejs.org), MIT. Bağlantı [PeerJS](https://peerjs.com), MIT.

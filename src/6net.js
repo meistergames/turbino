@@ -28,7 +28,7 @@ async function netHost(){if(net.peer)return;oSay('Oda kuruluyor…');let P;try{P
  p.on('connection',c=>c.on('open',()=>{if(net.peer!==p)return;const g={c,p:0,at:performance.now(),q:-1};c.on('data',m=>{if(net.peer===p)hostGot(g,m)});const bye=()=>{if(net.peer===p)gone(g)};c.on('close',bye);c.on('error',bye)}));peerUp(p)}
 async function netJoin(code){code=String(code).toLocaleUpperCase('tr').replace(/İ/g,'I').replace(/[^A-Z]/g,'');if(code.length!==4)return oSay('Kod 4 harf olmalı.');if(net.peer)return;oSay('Oda aranıyor…');let P;try{P=await loadPeer()}catch{return oSay('Bağlantı dosyası yüklenemedi, sayfayı yenile.')}
  const p=net.peer=new P(undefined,window.__peerOpt);let n=0,lost=false;const fail=t=>{if(net.peer===p)netLeave(t)};net.tm=setTimeout(()=>fail('Bağlantı kurulamadı. İkiniz de aynı Wi-Fi ağındayken deneyin.'),25000);
- const go=()=>{if(net.peer!==p||net.on)return;const c=p.connect('turbino-'+code,{reliable:false,serialization:'json'});c.on('open',()=>{if(net.peer!==p||net.on)return c.close();net.up=c;net.at=performance.now();net.hq=-1;tx(c,{t:'hi',n:nameOf(myName),c:sel})});
+ const go=()=>{if(net.peer!==p||net.on)return;const c=p.connect('turbino-'+code,{reliable:false,serialization:'json'});c.on('open',()=>{if(net.peer!==p||net.on||(net.up&&net.up!==c&&net.up.open))return c.close();net.up=c;net.at=performance.now();net.hq=-1;tx(c,{t:'hi',n:nameOf(myName),c:sel})});
   c.on('data',m=>{if(net.up===c)guestGot(m,code)});const bye=()=>{if(net.up===c&&!lost){lost=true;hostGone()}};c.on('close',bye);c.on('error',bye)};
  p.on('open',()=>{if(!net.on)go()});p.on('error',e=>{if(net.peer!==p||net.on)return;if(e.type==='peer-unavailable'&&n++<1)setTimeout(go,2000);else fail(e.type==='peer-unavailable'?`${code} kodlu oda bulunamadı.`:'Bağlantı sunucusuna ulaşılamadı. İnterneti kontrol edip tekrar dene.')});peerUp(p)}
 /* kurucu ayrılınca yarış yarıda kalmaz: kalan arabaları bu telefon sürer */
@@ -38,7 +38,7 @@ function beat(){const n=performance.now();if(net.host){for(const g of[...net.cs.
 /* mesajlar: karşıdan gelen her şey denetlenir */
 const okCar=c=>Number.isInteger(c)&&c>=0&&c<CARS.length?c:0,okI=(i,n)=>Number.isInteger(i)&&i>=0&&i<n;
 function hostGot(g,m){if(!m||typeof m!=='object')return;g.at=performance.now();
- if(m.t==='hi'&&!g.p){if(net.list.length>=NMAX){tx(g.c,{t:'full'});setTimeout(()=>g.c.close(),500);return}g.p=net.nid++;net.cs.set(g.p,g);net.list.push({p:g.p,n:nameOf(m.n),c:okCar(m.c)});tx(g.c,{t:'you',p:g.p});sfx.pick();roomPush();return}
+ if(m.t==='hi'&&!g.p){/* aynı telefon ikinci kez bağlanırsa eskisini bırak */for(const o of[...net.cs.values()])if(o.c.peer===g.c.peer)gone(o);if(net.list.length>=NMAX){tx(g.c,{t:'full'});setTimeout(()=>g.c.close(),500);return}g.p=net.nid++;net.cs.set(g.p,g);net.list.push({p:g.p,n:nameOf(m.n),c:okCar(m.c)});tx(g.c,{t:'you',p:g.p});sfx.pick();roomPush();return}
  if(!g.p)return;
  if(m.t==='pi')tx(g.c,{t:'po',a:m.a});
  else if(m.t==='car'){const p=net.list.find(p=>p.p===g.p);if(p)p.c=okCar(m.c);roomPush()}
@@ -47,7 +47,7 @@ function hostGot(g,m){if(!m||typeof m!=='object')return;g.at=performance.now();
  else if(m.t==='u'&&net.busy&&okI(m.c,cars.length)&&cars[m.c].pid===g.p){netFire(m);all(m,g.p)}}
 function guestGot(m,code){if(!m||typeof m!=='object')return;const n=performance.now();net.at=n;
  if(m.t==='full')netLeave('Oda dolu.');
- else if(m.t==='you'){clearTimeout(net.tm);Object.assign(net,{on:true,host:false,me:m.p,code});oSay()}
+ else if(m.t==='you'){clearTimeout(net.tm);Object.assign(net,{on:true,host:false,me:m.p,code});oSay();if(net.list.length)netUI()/* 'room' mesajı bundan önce gelmiş olabilir */}
  else if(m.t==='po'){const r=clamp((n-m.a)/1000,0,1);net.rtt=lerp(net.rtt,r,r<net.rtt?.5:.15)}
  else if(m.t==='room'&&Array.isArray(m.l)){net.list=m.l.slice(0,NMAX).map(p=>({p:+p.p||0,n:nameOf(p.n),c:okCar(p.c)}));net.track=okI(m.k,TRACKS.length)?m.k:0;net.level=okI(m.v,3)?m.v:1;net.busy=!!m.b;netUI()}
  else if(m.t==='load'&&Array.isArray(m.g)&&okI(m.k,TRACKS.length)&&m.g.some(v=>v.p===net.me)){net.grid=m.g.slice(0,NMAX).map(v=>({c:okCar(v.c),p:Number.isInteger(v.p)?v.p:-1,n:v.n?nameOf(v.n):''}));net.busy=true;net.t0=0;net.hq={};$('oda').hidden=true;withTrack(m.k,()=>{if(!net.on)return;start();tx(net.up,{t:'rdy'})})}
