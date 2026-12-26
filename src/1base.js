@@ -108,3 +108,5 @@ const SURF={asphalt:()=>({g:1,d:0,c:1}),cobble:()=>({g:1,d:0,c:1}),paver:()=>({g
  derin:(sH,sG,sB,of=0)=>({g:.62+.3*of,d:Math.max(.01,.17-.065*of-.0105*sB),c:.9,dust:[.86,.76,.56]}),islak:(sH,sG)=>({g:1,d:0,c:1.1,v:1.04}),havlu:()=>({g:1.15,d:0,c:1,v:1.06}),
  rug:(sH,sG,sB)=>({g:1.1,d:.13-sB*.011,c:.8,dust:[.8,.74,.7]})};
 const surfAt=(x,z,i)=>{for(const r of RUGS)if(r.r?(x-r.x)**2+(z-r.z)**2<r.r*r.r:Math.abs(x-r.x)<r.w/2&&Math.abs(z-r.z)<r.d/2)return r.k||'rug';return TRACK.surf?TRACK.surf(x,z,i):at(i).type};
+/* kavisli profil gövde: ev ve park pistlerindeki eşyalar kullanır */
+function prof(pts,w,b=.05){const s=new THREE.Shape();pts.forEach((p,i)=>i?(p.length>2?s.quadraticCurveTo(p[2],p[3],p[0],p[1]):s.lineTo(p[0],p[1])):s.moveTo(p[0],p[1]));s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:w-b*2,bevelEnabled:true,bevelSize:b,bevelOffset:-b,bevelThickness:b,bevelSegments:3,curveSegments:8});g.translate(0,0,-(w-b*2)/2);return g}
